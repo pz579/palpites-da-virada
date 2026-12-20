@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Monte, guarde e confira seus jogos da Mega da Virada.">
+<meta name="theme-color" content="#0B6B3A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230B6B3A'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Verdana' font-weight='700' fill='%23E2B33C' text-anchor='middle'%3E60%3C/text%3E%3C/svg%3E">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
+<title>Palpites da Virada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap">
+<style>
+/* Layout: uma coluna, letra grande, três abas fixas no topo. "Seu jogo" mostra as bolas preenchendo acima do volante, como um bilhete sendo marcado. */
+:root{
+  /* cor */
+  --bg:#F1F5F0; --card:#FFFFFF; --ink:#13241A; --muted:#435849; --line:#C6D4C9;
+  --green:#0B6B3A; --green-hover:#095A31; --green-soft:#DDEFE3; --on-green:#FFFFFF;
+  --gold:#E2B33C; --gold-ink:#5A4106; --gold-soft:#FBF0CF; --on-gold:#2A1E02;
+  --bad:#A3261B; --bad-soft:#FBE3DF;
+  --off-bg:#E4EAE5; --off-ink:#4D5F52;
+  --shadow:0 2px 6px rgba(19,36,26,.06),0 12px 28px rgba(19,36,26,.07);
+  /* tipo: uma família só, feita para leitura com baixa visão */
+  --font:"Atkinson Hyperlegible Next","Atkinson Hyperlegible","Segoe UI",Verdana,system-ui,sans-serif;
+  /* espaço (escala 4/8/12/16/24/32/48) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s6:24px; --s8:32px; --s12:48px;
+  /* movimento */
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#131209; --card:#1F1F1F; --ink:#F1F5EF; --muted:#B4C2B7; --line:#3A3A36;
+  --green:#46C47E; --green-hover:#5CD391; --green-soft:#1D3226; --on-green:#062012;
+  --gold:#E8BC4E; --gold-ink:#F6DC93; --gold-soft:#332A12; --on-gold:#2A1E02;
+  --bad:#FF8F80; --bad-soft:#3B1D19;
+  --off-bg:#2A2A27; --off-ink:#A7AFA9;
+  --shadow:0 2px 6px rgba(0,0,0,.3),0 12px 28px rgba(0,0,0,.25); color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#131209; --card:#1F1F1F; --ink:#F1F5EF; --muted:#B4C2B7; --line:#3A3A36;
+  --green:#46C47E; --green-hover:#5CD391; --green-soft:#1D3226; --on-green:#062012;
+  --gold:#E8BC4E; --gold-ink:#F6DC93; --gold-soft:#332A12; --on-gold:#2A1E02;
+  --bad:#FF8F80; --bad-soft:#3B1D19;
+  --off-bg:#2A2A27; --off-ink:#A7AFA9;
+  --shadow:0 2px 6px rgba(0,0,0,.3),0 12px 28px rgba(0,0,0,.25); color-scheme:dark }
+
+[hidden]{display:none!important}
+html{font-size:16px}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:20px;line-height:28px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:var(--s6) var(--s12);
+  -webkit-font-smoothing:antialiased;caret-color:var(--green)}
+::selection{background:var(--gold);color:var(--on-gold)}
+*{scrollbar-color:var(--line) transparent}
+.wrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:var(--s6)}
+h1,h2,p{margin:0}
+h1,h2{text-wrap:balance;font-weight:700}
+h1{font-size:36px;line-height:40px;letter-spacing:-.01em}
+h2{font-size:24px;line-height:32px}
+p{text-wrap:pretty}
+.muted{color:var(--muted);font-size:18px;line-height:28px}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.ic{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:22px;height:22px}
+@media (min-width:640px){ h1{font-size:48px;line-height:48px} h2{font-size:30px;line-height:36px} }
+
+/* topo */
+header{display:flex;flex-direction:column;gap:var(--s3)}
+.prazo{display:flex;align-items:center;gap:var(--s4);background:var(--gold-soft);border:2px solid var(--gold);border-radius:24px;padding:var(--s4) var(--s6);color:var(--gold-ink)}
+.prazo .dias{font-size:48px;line-height:48px;font-weight:700;font-variant-numeric:tabular-nums}
+.prazo .txt{display:flex;flex-direction:column;font-weight:600}
+.prazo .txt small{font-size:18px;font-weight:400}
+
+/* abas */
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2);position:sticky;top:env(safe-area-inset-top,0px);z-index:5;
+  background:var(--bg);padding-block:var(--s2)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:var(--s1);border:2px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:16px;padding:var(--s3) var(--s2);font-weight:700;font-size:18px;line-height:24px;
+  transition:background-color .3s var(--ease),color .3s var(--ease),border-color .3s var(--ease),transform .2s var(--ease)}
+nav button:hover{border-color:var(--green)}
+nav button:active{transform:scale(.98)}
+nav button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+nav .badge{min-width:26px;padding:0 var(--s2);border-radius:999px;background:var(--gold);color:var(--on-gold);font-size:16px;line-height:24px}
+nav .badge:empty{display:none}
+
+section{display:flex;flex-direction:column;gap:var(--s6)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:var(--s6);display:flex;flex-direction:column;gap:var(--s4);box-shadow:var(--shadow)}
+.passo{display:flex;align-items:center;gap:var(--s3)}
+.passo .num{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-weight:700;font-size:20px;flex:none}
+
+/* quantidade */
+.qtd{display:flex;align-items:center;gap:var(--s6);flex-wrap:wrap}
+.qtd .ctl{display:flex;align-items:center;gap:var(--s3)}
+.round{width:64px;height:64px;border-radius:999px;border:2px solid var(--green);background:var(--card);color:var(--green);display:grid;place-items:center;
+  transition:background-color .3s var(--ease),transform .2s var(--ease)}
+.round:hover:not(:disabled){background:var(--green-soft)}
+.round:active:not(:disabled){transform:scale(.96)}
+.round:disabled{border-color:var(--line);color:var(--off-ink);background:var(--off-bg);cursor:not-allowed}
+.qtd-num{font-size:48px;line-height:48px;font-weight:700;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.preco{font-size:30px;line-height:36px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* seu jogo (bolas) */
+.bolas{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.bola{width:56px;height:56px;border-radius:999px;display:grid;place-items:center;background:var(--green);color:var(--on-green);
+  font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14)}
+.bola.vaga{background:transparent;border:2px dashed var(--line);box-shadow:none;color:var(--off-ink);font-size:18px}
+.bola.acerto{background:var(--gold);color:var(--on-gold)}
+.bola.erro{background:var(--off-bg);color:var(--off-ink);box-shadow:none}
+@keyframes cai{from{transform:translateY(-24px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:no-preference){ .bola.entra{animation:cai .5s var(--ease) both} }
+
+/* volante */
+.volante{display:grid;grid-template-columns:repeat(10,1fr);gap:var(--s2)}
+@media (max-width:640px){.volante{grid-template-columns:repeat(6,1fr)}}
+.n{aspect-ratio:1;max-width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;
+  font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;padding:0;
+  transition:background-color .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease),transform .2s var(--ease)}
+.n:hover{border-color:var(--green)}
+.n:active{transform:scale(.94)}
+.n[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.n.sorteio[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+
+.aviso{display:flex;gap:var(--s3);align-items:flex-start;background:var(--bad-soft);color:var(--bad);border-radius:16px;padding:var(--s3) var(--s4);font-weight:600}
+.aviso[hidden]{display:none}
+
+/* botões */
+.acoes{display:flex;flex-direction:column;gap:var(--s3)}
+.btn{display:flex;align-items:center;justify-content:center;gap:var(--s3);border-radius:16px;padding:var(--s4) var(--s6);min-height:64px;
+  font-size:20px;line-height:28px;font-weight:700;border:2px solid var(--green);background:var(--card);color:var(--green);text-align:center;
+  transition:background-color .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease),transform .2s var(--ease)}
+.btn:hover:not(:disabled){background:var(--green-soft)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.principal{background:var(--green);color:var(--on-green)}
+.btn.principal:hover:not(:disabled){background:var(--green-hover);border-color:var(--green-hover)}
+.btn.ouro{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+.btn.ouro:hover:not(:disabled){background:var(--gold);filter:brightness(1.06)}
+.btn.leve{border-color:var(--line);color:var(--ink)}
+.btn.perigo{border-color:var(--bad);color:var(--bad)}
+.btn.perigo:hover{background:var(--bad-soft)}
+.btn:disabled{background:var(--off-bg);border-color:var(--off-bg);color:var(--off-ink);cursor:not-allowed}
+.linha-btn{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+@media (max-width:480px){.linha-btn{grid-template-columns:1fr}}
+
+/* dicas */
+.dicas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s3)}
+.dicas li{display:flex;gap:var(--s3);align-items:flex-start}
+.sinal{flex:none;width:40px;height:40px;border-radius:999px;display:grid;place-items:center}
+.ok .sinal{background:var(--green-soft);color:var(--green)}
+.ruim .sinal{background:var(--bad-soft);color:var(--bad)}
+
+.jogo-topo{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3);flex-wrap:wrap}
+.jogo-topo strong{font-size:24px;line-height:32px}
+.resultado{display:flex;align-items:center;gap:var(--s3);font-size:24px;line-height:32px;font-weight:700}
+.resultado.premio{color:var(--gold-ink);background:var(--gold-soft);border:2px solid var(--gold);border-radius:16px;padding:var(--s3) var(--s4);align-self:flex-start}
+.total{font-size:24px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.vazio{align-items:center;text-align:center;padding:var(--s8) var(--s6)}
+.vazio .ic{width:48px;height:48px;color:var(--green)}
+.chance{background:var(--gold-soft);border-color:var(--gold);box-shadow:none}
+.chance strong{color:var(--gold-ink)}
+.lista{display:flex;flex-direction:column;gap:var(--s4)}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--s6) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:var(--s3);
+  background:var(--ink);color:var(--bg);padding:var(--s4) var(--s6);border-radius:16px;font-weight:700;max-width:calc(100% - 32px);z-index:20;box-shadow:var(--shadow)}
+@media (prefers-reduced-motion:no-preference){ .toast:not([hidden]){animation:sobe .4s var(--ease)} }
+@keyframes sobe{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+/* modos de montar */
+.modo{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);background:var(--off-bg);padding:var(--s1);border-radius:20px}
+.modo button{border:0;background:transparent;color:var(--ink);border-radius:16px;padding:var(--s3) var(--s2);font-weight:700;font-size:18px;line-height:24px;min-height:56px;
+  transition:background-color .3s var(--ease),color .3s var(--ease)}
+.modo button[aria-checked="true"]{background:var(--card);color:var(--green);box-shadow:var(--shadow)}
+.digitos{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--s2)}
+.d{aspect-ratio:1;max-width:100%;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;font-size:30px;font-weight:700;padding:0;
+  transition:background-color .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease),transform .2s var(--ease)}
+.d:hover{border-color:var(--green)}
+.d:active{transform:scale(.94)}
+.d[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.pool{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.pool span{min-width:44px;padding:var(--s1) var(--s2);border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.gerados{display:flex;flex-direction:column;gap:var(--s4)}
+.gerado{display:flex;flex-direction:column;gap:var(--s2)}
+.gerado strong{font-size:20px}
+/* avançado */
+@media (max-width:480px){ nav{grid-template-columns:1fr 1fr} }
+.tabela-wrap{overflow-x:auto;margin-inline:calc(-1*var(--s2));padding-inline:var(--s2)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:18px;line-height:24px}
+th,td{padding:var(--s2) var(--s3);border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{color:var(--muted);font-weight:600;font-size:16px}
+.dig{letter-spacing:.14em;font-weight:700}
+tr.usado td{background:var(--green-soft)}
+.cel{min-width:60px;padding:var(--s1) var(--s2);border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:20px;line-height:24px}
+.cel small{display:block;font-size:14px;line-height:16px;color:var(--muted);font-weight:400}
+.cel.quente{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-ink)}
+.cel.vazio{border-style:dashed;color:var(--off-ink);cursor:default}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--s4)}
+.campos label{display:flex;flex-direction:column;gap:var(--s1);font-weight:600;font-size:18px;line-height:24px}
+.campos small{font-weight:400;color:var(--muted);font-size:16px}
+input,select{font:inherit;font-size:20px;padding:var(--s2) var(--s3);border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:52px;width:100%;box-sizing:border-box}
+input:focus,select:focus{border-color:var(--green);outline:none;box-shadow:0 0 0 3px var(--green-soft)}
+.btn.sm{min-height:48px;padding:var(--s2) var(--s4);font-size:18px;line-height:24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3)}
+.stat{background:var(--bg);border-radius:16px;padding:var(--s3) var(--s4);display:flex;flex-direction:column}
+.stat b{font-size:30px;line-height:36px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:16px;line-height:20px}
+.grafico svg{width:100%;height:auto;display:block}
+.grafico .linha{fill:none;stroke:var(--green);stroke-width:3;stroke-linejoin:round}
+.grafico .media{stroke:var(--gold);stroke-width:2;stroke-dasharray:6 6}
+.grafico .ponto{fill:var(--green)}
+.grafico .grade{stroke:var(--line);stroke-width:1}
+.grafico text{fill:var(--muted);font-size:14px;font-family:var(--font)}
+.montagem{display:grid;grid-template-columns:1fr 1fr;gap:var(--s6)}
+@media (max-width:640px){.montagem{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);min-height:48px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s1) var(--s1) var(--s4);border-radius:999px;background:var(--green-soft);color:var(--green);font-weight:700;letter-spacing:.12em}
+.chip button{border:0;background:var(--card);color:var(--bad);border-radius:999px;width:40px;height:40px;display:grid;place-items:center}
+.incluir{display:flex;gap:var(--s2)}
+.incluir input{flex:1;min-width:0;letter-spacing:.12em}
+.combs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:var(--s2);font-variant-numeric:tabular-nums;max-height:420px;overflow:auto;padding:var(--s1)}
+.combs span{background:var(--bg);border-radius:12px;padding:var(--s2) var(--s3);font-weight:700;letter-spacing:.04em;text-align:center}
+.nota{background:var(--gold-soft);color:var(--gold-ink);border:2px solid var(--gold);border-radius:16px;padding:var(--s3) var(--s4)}
+textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height:128px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:var(--s3)}
+</style>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+  <symbol id="i-conferir" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.5 9.5"/></symbol>
+  <symbol id="i-brilho" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+  <symbol id="i-salvar" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="i-limpar" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-trevo" viewBox="0 0 24 24"><path d="M12 12c-3-1-5-3-5-5a2.5 2.5 0 0 1 5-.5 2.5 2.5 0 0 1 5 .5c0 2-2 4-5 5z"/><path d="M12 12c-3 1-5 3-5 5a2.5 2.5 0 0 0 5 .5 2.5 2.5 0 0 0 5-.5c0-2-2-4-5-5z"/><path d="M12 12l3 8"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M6 20v-6M11 20V8M16 20v-9M21 20V4"/></symbol>
+  <symbol id="i-premio" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v3M8 20h8M9 20l1-3h4l1 3"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>Palpites da Virada</h1>
+    <p class="muted">Monte seus jogos da Mega da Virada, guarde e confira depois do sorteio.</p>
+    <div class="prazo" id="prazo">
+      <span class="dias" id="prazo-dias">31</span>
+      <span class="txt"><span id="prazo-titulo">dias para o sorteio</span><small id="prazo-sub">Quinta, 31 de dezembro, à noite</small></span>
+    </div>
+  </header>
+
+  <nav role="tablist" aria-label="Partes do programa">
+    <button role="tab" id="tab-fazer" aria-selected="true" data-aba="fazer"><svg class="ic"><use href="#i-lapis"/></svg>Fazer jogo</button>
+    <button role="tab" id="tab-meus" aria-selected="false" data-aba="meus"><svg class="ic"><use href="#i-lista"/></svg><span>Meus jogos <span class="badge" id="badge"></span></span></button>
+    <button role="tab" id="tab-conferir" aria-selected="false" data-aba="conferir"><svg class="ic"><use href="#i-conferir"/></svg>Conferir</button>
+    <button role="tab" id="tab-avancado" aria-selected="false" data-aba="avancado"><svg class="ic"><use href="#i-grafico"/></svg>Avançado</button>
+  </nav>
+
+  <main style="display:contents">
+  <!-- FAZER JOGO -->
+  <section id="aba-fazer">
+    <div class="modo" role="radiogroup" aria-label="Jeito de montar o jogo">
+      <button role="radio" aria-checked="true" data-modo="volante">Marcar no volante</button>
+      <button role="radio" aria-checked="false" data-modo="finais">Escolher pelos finais</button>
+    </div>
+
+    <div id="modo-finais" class="lista" hidden style="gap:var(--s6)">
+      <div class="card">
+        <div class="passo"><span class="num">1</span><h2>Escolha os finais da sorte</h2></div>
+        <p class="muted">O final é o último algarismo do número. Final 7 quer dizer 07, 17, 27, 37, 47 e 57. Escolha dois finais ou mais. O jeito do vídeo usa 5 finais diferentes em cada jogo, então escolhendo 5 ou mais o programa segue isso.</p>
+        <div class="digitos" id="digitos" aria-label="Finais de 0 a 9"></div>
+        <p style="font-weight:700" id="pool-titulo">Nenhum final escolhido</p>
+        <div class="pool" id="pool"></div>
+      </div>
+      <div class="card">
+        <div class="passo"><span class="num">2</span><h2>Quantos jogos?</h2></div>
+        <div class="qtd">
+          <div class="ctl">
+            <button class="round" id="j-menos" aria-label="Menos jogos"><svg class="ic"><use href="#i-menos"/></svg></button>
+            <span class="qtd-num" id="j-qtd" aria-live="polite">3</span>
+            <button class="round" id="j-mais" aria-label="Mais jogos"><svg class="ic"><use href="#i-mais"/></svg></button>
+          </div>
+          <p><span class="preco" id="j-preco">R$ 18,00</span><br><span class="muted">Jogos simples de 6 números.</span></p>
+        </div>
+        <p class="aviso" id="aviso-finais" role="status" hidden><svg class="ic sm"><use href="#i-alerta"/></svg><span id="aviso-finais-txt"></span></p>
+        <button class="btn ouro" id="montar"><svg class="ic"><use href="#i-brilho"/></svg>Montar os jogos</button>
+      </div>
+      <div class="card" id="card-gerados" hidden>
+        <div class="passo"><span class="num">3</span><h2>Seus jogos pelos finais</h2></div>
+        <div class="gerados" id="gerados"></div>
+        <div class="linha-btn">
+          <button class="btn leve" id="remontar"><svg class="ic"><use href="#i-limpar"/></svg>Montar outros</button>
+          <button class="btn principal" id="guardar-gerados"><svg class="ic"><use href="#i-salvar"/></svg>Guardar estes jogos</button>
+        </div>
+      </div>
+      <div class="card chance">
+        <h2>Sobre o jeito dos finais</h2>
+        <p>Este jeito veio de um vídeo que separa cada número em dezena e final. Os jogos montados aqui seguem a forma que o vídeo indica: números em 4 ou 5 linhas diferentes do volante, 5 finais diferentes e nada repetido mais de duas vezes. É a forma que mais aparece nos sorteios, porque existem muito mais jogos desse tipo.</p>
+        <p>O vídeo também escolhe pelo atraso, que é há quantos sorteios um número não sai. Isso ficou de fora: cada sorteio começa do zero e as bolas não lembram o que saiu antes. Por isso <strong>nenhum jeito aumenta a chance</strong>. Cada jogo de 6 números continua com 1 chance em 50.063.860.</p>
+      </div>
+    </div>
+
+    <div id="modo-volante" class="lista" style="gap:var(--s6)">
+    <div class="card">
+      <div class="passo"><span class="num">1</span><h2>Quantos números?</h2></div>
+      <div class="qtd">
+        <div class="ctl">
+          <button class="round" id="menos" aria-label="Diminuir quantidade"><svg class="ic"><use href="#i-menos"/></svg></button>
+          <span class="qtd-num" id="qtd" aria-live="polite">6</span>
+          <button class="round" id="mais" aria-label="Aumentar quantidade"><svg class="ic"><use href="#i-mais"/></svg></button>
+        </div>
+        <p><span class="preco" id="preco">R$ 6,00</span><br><span class="muted" id="preco-obs">Jogo simples, o mais comum.</span></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="passo"><span class="num">2</span><h2>Marque os números</h2></div>
+      <p class="muted">Toque nos números que o senhor gosta. Se não quiser escolher, use o botão dourado e o programa escolhe.</p>
+      <div>
+        <p style="font-weight:700;margin-bottom:var(--s2)" id="contador">Seu jogo: 0 de 6</p>
+        <div class="bolas" id="slots" aria-live="polite"></div>
+      </div>
+      <div class="volante" id="volante" aria-label="Volante de 1 a 60"></div>
+      <p class="aviso" id="aviso" role="status" hidden><svg class="ic sm"><use href="#i-alerta"/></svg><span id="aviso-txt"></span></p>
+      <div class="acoes">
+        <button class="btn ouro" id="completar"><svg class="ic"><use href="#i-brilho"/></svg><span id="completar-txt">Escolher para mim</span></button>
+        <div class="linha-btn">
+          <button class="btn leve" id="limpar"><svg class="ic"><use href="#i-limpar"/></svg>Limpar tudo</button>
+          <button class="btn principal" id="guardar" disabled><svg class="ic"><use href="#i-salvar"/></svg>Guardar este jogo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="card-dicas" hidden>
+      <div class="passo"><span class="num">3</span><h2>Como ficou o jogo</h2></div>
+      <ul class="dicas" id="dicas"></ul>
+      <p class="muted">Nenhum jogo tem mais chance que outro: todos os números saem com a mesma chance. Estas dicas evitam números que muita gente joga. Assim, se o senhor ganhar, divide o prêmio com menos pessoas.</p>
+    </div>
+
+    <div class="card chance">
+      <h2>A chance, sem enfeite</h2>
+      <p id="chance-txt"></p>
+      <p>Jogue só o valor que não vai fazer falta. O resto é torcer.</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- MEUS JOGOS -->
+  <section id="aba-meus" hidden>
+    <div class="card">
+      <h2>Meus jogos guardados</h2>
+      <p class="total" id="total"></p>
+      <p class="muted">Na lotérica, mostre esta tela ou leve os números anotados no papel. Os jogos ficam guardados neste aparelho.</p>
+    </div>
+    <div class="lista" id="lista"></div>
+    <div class="card" id="card-copiar" hidden>
+      <h2>Mandar para alguém</h2>
+      <p class="muted">Copia todos os jogos em texto, para colar no WhatsApp.</p>
+      <button class="btn" id="copiar"><svg class="ic"><use href="#i-copiar"/></svg>Copiar meus jogos</button>
+      <textarea id="texto-copia" hidden readonly aria-label="Texto dos jogos"></textarea>
+    </div>
+  </section>
+
+  <!-- CONFERIR -->
+  <section id="aba-conferir" hidden>
+    <div class="card">
+      <h2>Números que saíram no sorteio</h2>
+      <p class="muted">Depois do sorteio, toque nos 6 números que saíram. O programa confere todos os seus jogos.</p>
+      <p style="font-weight:700" id="contador-sorteio">Marcados: 0 de 6</p>
+      <div class="volante" id="volante-sorteio" aria-label="Números sorteados"></div>
+      <button class="btn leve" id="limpar-sorteio"><svg class="ic"><use href="#i-limpar"/></svg>Limpar números do sorteio</button>
+    </div>
+    <div class="lista" id="resultados"></div>
+  </section>
+
+  <!-- AVANÇADO: método dos dígitos -->
+  <section id="aba-avancado" hidden>
+    <div class="card">
+      <h2>Método dos dígitos</h2>
+      <p class="muted">As contas do vídeo, feitas com os <strong id="av-total">0</strong> sorteios da Mega-Sena até o concurso <strong id="av-ult">0</strong> (<span id="av-data"></span>).</p>
+      <p class="nota">Estas contas mostram o que já saiu. O sorteio não lembra o passado, então nenhuma delas aumenta a chance de um jogo. Use como um jeito organizado de escolher.</p>
+    </div>
+
+    <div class="modo" role="radiogroup" aria-label="Qual dígito analisar" id="av-tipo">
+      <button role="radio" aria-checked="true" data-tipo="dd">Dezenas (DD)</button>
+      <button role="radio" aria-checked="false" data-tipo="du">Finais (DU)</button>
+    </div>
+
+    <div class="card">
+      <h2>Últimos 10 concursos</h2>
+      <p class="muted" id="av-explica"></p>
+      <div class="tabela-wrap"><table id="av-ultimos"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Soma das resistências</h2>
+      <p class="muted">A linha verde mostra a soma de cada um dos últimos 30 concursos. A linha dourada é a média de todos os sorteios.</p>
+      <div class="grafico" id="av-grafico"></div>
+      <div class="stats" id="av-medias"></div>
+      <div class="tabela-wrap"><table id="av-diferentes"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Atrasos das resistências</h2>
+      <p class="muted">Há quantos concursos cada resistência saiu em cada posição. O último concurso conta como atraso 1, e embaixo do número aparece o dígito. Em dourado, a mais atrasada de cada posição entre as resistências 1 a 3. Toque num número para usar aquele dígito na seleção.</p>
+      <div class="tabela-wrap"><table id="av-atrasos"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Seleção de conjuntos</h2>
+      <p class="muted">Informe o que espera do próximo concurso. O programa lista todos os conjuntos que batem. Toque em <strong>Usar</strong> para mandar o conjunto para a montagem.</p>
+      <div class="campos">
+        <label for="av-soma">Soma esperada<small id="av-soma-faixa"></small><input id="av-soma" type="number" inputmode="numeric"></label>
+        <label for="av-r1">Quantidade de resistência 1<small>de 0 a 6</small><input id="av-r1" type="number" inputmode="numeric" min="0" max="6"></label>
+        <label for="av-dif">Dígitos diferentes<small>de 1 a 6</small><input id="av-dif" type="number" inputmode="numeric" min="1" max="6"></label>
+        <label for="av-rep">Repetição máxima<small>mesmo dígito, de 1 a 6</small><input id="av-rep" type="number" inputmode="numeric" min="1" max="6"></label>
+        <label for="av-pos">Posição<small>opcional</small><select id="av-pos"></select></label>
+        <label for="av-dig">Dígito nessa posição<small>opcional</small><select id="av-dig"></select></label>
+      </div>
+      <button class="btn principal" id="av-selecionar"><svg class="ic"><use href="#i-conferir"/></svg>Selecionar conjuntos</button>
+      <p style="font-weight:700" id="av-sel-info"></p>
+      <div class="tabela-wrap"><table id="av-sel"></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Montagem</h2>
+      <p class="muted">Cada conjunto de dezenas é cruzado com todos os conjuntos de finais. Também dá para digitar um conjunto direto, com 6 dígitos em ordem crescente.</p>
+      <div class="montagem">
+        <div class="lista" style="gap:var(--s3)">
+          <strong>Dezenas (DD)</strong>
+          <div class="chips" id="av-chips-dd"></div>
+          <div class="incluir"><input id="av-inc-dd" inputmode="numeric" maxlength="6" placeholder="ex.: 112345" aria-label="Incluir conjunto de dezenas"><button class="btn sm" id="av-inc-dd-btn">Incluir</button></div>
+        </div>
+        <div class="lista" style="gap:var(--s3)">
+          <strong>Finais (DU)</strong>
+          <div class="chips" id="av-chips-du"></div>
+          <div class="incluir"><input id="av-inc-du" inputmode="numeric" maxlength="6" placeholder="ex.: 234459" aria-label="Incluir conjunto de finais"><button class="btn sm" id="av-inc-du-btn">Incluir</button></div>
+        </div>
+      </div>
+      <p class="aviso" id="av-aviso" role="status" hidden><svg class="ic sm"><use href="#i-alerta"/></svg><span id="av-aviso-txt"></span></p>
+      <button class="btn ouro" id="av-gerar"><svg class="ic"><use href="#i-brilho"/></svg>Gerar combinações</button>
+      <div id="av-resultado" class="lista" style="gap:var(--s4)" hidden>
+        <p class="total" id="av-comb-info"></p>
+        <div class="combs" id="av-combs"></div>
+        <div class="campos">
+          <label for="av-qtd-guardar">Quantos jogos guardar<small>escolhidos ao acaso da lista</small><input id="av-qtd-guardar" type="number" inputmode="numeric" min="1" value="5"></label>
+        </div>
+        <div class="linha-btn">
+          <button class="btn principal" id="av-guardar-alguns"><svg class="ic"><use href="#i-salvar"/></svg>Guardar esses jogos</button>
+          <button class="btn" id="av-guardar-todos"><svg class="ic"><use href="#i-lista"/></svg>Guardar todos</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Incluir resultado novo</h2>
+      <p class="muted">Quando sair um concurso novo, digite os 6 números para as contas ficarem em dia. Fica guardado neste aparelho.</p>
+      <div class="incluir"><input id="av-novo" inputmode="numeric" placeholder="ex.: 04 15 23 38 41 57" aria-label="Números do concurso novo"><button class="btn sm" id="av-novo-btn">Incluir</button></div>
+      <p class="muted" id="av-novo-info"></p>
+    </div>
+  </section>
+  </main>
+</div>
+<div class="toast" id="toast" hidden role="status"><svg class="ic sm"><use href="#i-check"/></svg><span id="toast-txt"></span></div>
+
+<script>
+(function(){
+  // Preço da aposta simples (6 números) da Mega-Sena. Confira na lotérica se mudou.
+  const PRECO_SIMPLES = 6.00;
+  const MIN = 6, MAX = 15, TOTAL = 60;
+  const CHAVE = 'palpitesVirada.jogos';
+  const SORTEIO = new Date(2026, 11, 31);
+
+  let qtd = 6;
+  const escolha = new Set();
+  const sorteados = new Set();
+  let jogos = carregar();
+  let apagando = null;
+  let mostrados = new Set();
+
+  const $ = id => document.getElementById(id);
+  const dois = n => String(n).padStart(2,'0');
+  const reais = v => v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  const milhar = v => v.toLocaleString('pt-BR');
+  const ic = (n, cls) => '<svg class="ic'+(cls?' '+cls:'')+'" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+  const reduzMov = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function comb(n,k){ let r=1; for(let i=1;i<=k;i++) r = r*(n-k+i)/i; return Math.round(r); }
+  function aleatorio(max){ const a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]%max; }
+
+  function carregar(){ try{ return JSON.parse(localStorage.getItem(CHAVE)) || []; }catch(e){ return []; } }
+  function salvar(){ try{ localStorage.setItem(CHAVE, JSON.stringify(jogos)); }catch(e){} atualizarBadge(); }
+  function atualizarBadge(){ $('badge').textContent = jogos.length || ''; }
+
+  let toastTimer;
+  function avisar(msg){ const t=$('toast'); $('toast-txt').textContent=msg; t.hidden=true; void t.offsetWidth; t.hidden=false; clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true,2800); }
+  function erro(msg){ $('aviso-txt').textContent=msg; $('aviso').hidden=!msg; }
+
+  // ---------- contagem ----------
+  (function(){
+    const hoje = new Date(); hoje.setHours(0,0,0,0);
+    const dias = Math.round((SORTEIO - hoje)/86400000);
+    if(dias > 1){ $('prazo-dias').textContent=dias; $('prazo-titulo').textContent='dias para o sorteio'; }
+    else if(dias === 1){ $('prazo-dias').textContent='1'; $('prazo-titulo').textContent='dia: o sorteio é amanhã'; }
+    else if(dias === 0){ $('prazo-dias').hidden=true; $('prazo-titulo').textContent='O sorteio é hoje à noite'; }
+    else { $('prazo-dias').hidden=true; $('prazo-titulo').textContent='O sorteio já aconteceu'; $('prazo-sub').textContent='Toque em Conferir para ver se ganhou'; }
+  })();
+
+  // ---------- abas ----------
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>abrir(b.dataset.aba)));
+  function abrir(aba){
+    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected', b.dataset.aba===aba));
+    ['fazer','meus','conferir','avancado'].forEach(a=>$('aba-'+a).hidden = a!==aba);
+    if(aba==='avancado') avRender();
+    if(aba==='meus') desenharLista();
+    if(aba==='conferir') desenharResultados();
+    window.scrollTo({top:0});
+  }
+
+  // ---------- volantes ----------
+  function montarVolante(el, cls, aoTocar){
+    for(let i=1;i<=TOTAL;i++){
+      const b=document.createElement('button');
+      b.className='n '+cls; b.textContent=dois(i); b.dataset.n=i; b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',()=>aoTocar(i));
+      el.appendChild(b);
+    }
+  }
+  montarVolante($('volante'),'',tocarJogo);
+  montarVolante($('volante-sorteio'),'sorteio',tocarSorteio);
+
+  function tocarJogo(n){
+    erro('');
+    if(escolha.has(n)) escolha.delete(n);
+    else if(escolha.size>=qtd){ erro('Já marcou '+qtd+' números. Desmarque um ou aumente a quantidade lá em cima.'); return; }
+    else escolha.add(n);
+    atualizarJogo();
+  }
+
+  function desenharSlots(){
+    const nums=[...escolha].sort((a,b)=>a-b);
+    let html='', ordem=0;
+    for(let i=0;i<qtd;i++){
+      if(i<nums.length){
+        const novo=!mostrados.has(nums[i]);
+        html+='<span class="bola'+(novo?' entra':'')+'"'+(novo&&!reduzMov?' style="animation-delay:'+(ordem++*90)+'ms"':'')+'>'+dois(nums[i])+'</span>';
+      } else html+='<span class="bola vaga" aria-hidden="true">'+(i+1)+'</span>';
+    }
+    $('slots').innerHTML=html;
+    mostrados=new Set(nums);
+  }
+
+  function atualizarJogo(){
+    document.querySelectorAll('#volante .n').forEach(b=>b.setAttribute('aria-pressed', escolha.has(+b.dataset.n)));
+    $('contador').textContent = escolha.size===qtd ? 'Seu jogo está completo' : 'Seu jogo: '+escolha.size+' de '+qtd;
+    $('qtd').textContent = qtd;
+    $('menos').disabled = qtd<=MIN;
+    $('mais').disabled = qtd>=MAX;
+    const apostas = comb(qtd,6);
+    $('preco').textContent = reais(apostas*PRECO_SIMPLES);
+    $('preco-obs').textContent = qtd===6 ? 'Jogo simples, o mais comum.' : 'Vale por '+milhar(apostas)+' jogos simples.';
+    $('completar-txt').textContent = escolha.size===0 ? 'Escolher para mim' : escolha.size<qtd ? 'Completar para mim' : 'Trocar por outros números';
+    $('guardar').disabled = escolha.size!==qtd;
+    const chance = Math.round(comb(60,6)/apostas);
+    $('chance-txt').innerHTML = 'Com '+qtd+' números, a chance de acertar os 6 é de <strong>1 em '+milhar(chance)+'</strong>.'
+      + (qtd===6 ? ' É como acertar um único dia escolhido ao acaso em 137 mil anos.' : '');
+    desenharSlots();
+    desenharDicas();
+  }
+
+  $('menos').addEventListener('click',()=>{
+    if(qtd<=MIN) return;
+    if(escolha.size>=qtd){ erro('Desmarque um número antes de diminuir a quantidade.'); return; }
+    qtd--; erro(''); atualizarJogo();
+  });
+  $('mais').addEventListener('click',()=>{ if(qtd<MAX){ qtd++; erro(''); atualizarJogo(); } });
+  $('limpar').addEventListener('click',()=>{ escolha.clear(); erro(''); atualizarJogo(); });
+
+  // ---------- análise do jogo ----------
+  function analisar(nums){
+    const s=[...nums].sort((a,b)=>a-b), n=s.length, r=[];
+    const ate31 = s.filter(x=>x<=31).length;
+    r.push(ate31<=Math.ceil(n*0.67)
+      ? {ok:true, t:'Tem números acima de 31. Pouca gente joga eles, porque muitos usam datas de aniversário.'}
+      : {ok:false, t:'Quase todos os números vão até 31. Muita gente joga datas de aniversário, então é mais fácil dividir o prêmio.'});
+    let seq=1, maior=1;
+    for(let i=1;i<n;i++){ seq = s[i]===s[i-1]+1 ? seq+1 : 1; maior=Math.max(maior,seq); }
+    r.push(maior<3
+      ? {ok:true, t:'Sem três números seguidos, como 4, 5 e 6.'}
+      : {ok:false, t:'Tem três ou mais números seguidos. Muita gente faz isso.'});
+    const pares = s.filter(x=>x%2===0).length;
+    r.push(pares>0 && pares<n
+      ? {ok:true, t:'Mistura pares e ímpares ('+pares+' pares e '+(n-pares)+' ímpares).'}
+      : {ok:false, t:'São todos '+(pares? 'pares':'ímpares')+'. É um padrão comum.'});
+    const faixas={}; s.forEach(x=>{const f=Math.floor((x-1)/10); faixas[f]=(faixas[f]||0)+1;});
+    r.push(Math.max(...Object.values(faixas))<=Math.max(3, Math.ceil(n/2))
+      ? {ok:true, t:'Números espalhados pelo volante.'}
+      : {ok:false, t:'Muitos números na mesma linha do volante. Fica parecendo desenho, e tem gente que joga assim.'});
+    if(jogos.some(j=>j.nums.join()===s.join()))
+      r.push({ok:false, t:'O senhor já guardou este mesmo jogo.'});
+    return r;
+  }
+  const bom = nums => analisar(nums).every(x=>x.ok);
+
+  function desenharDicas(){
+    const card=$('card-dicas');
+    if(escolha.size!==qtd){ card.hidden=true; return; }
+    card.hidden=false;
+    $('dicas').innerHTML = analisar(escolha).map(d=>
+      '<li class="'+(d.ok?'ok':'ruim')+'"><span class="sinal">'+ic(d.ok?'check':'alerta','sm')+'</span><span>'+d.t+'</span></li>').join('');
+  }
+
+  $('completar').addEventListener('click',()=>{
+    const fixos = escolha.size<qtd ? [...escolha] : [];
+    if(!fixos.length) mostrados=new Set();
+    let melhor=null;
+    for(let tent=0; tent<2000; tent++){
+      const s=new Set(fixos);
+      while(s.size<qtd) s.add(aleatorio(TOTAL)+1);
+      melhor=s;
+      if(bom(s)) break;
+    }
+    escolha.clear(); melhor.forEach(x=>escolha.add(x));
+    erro('');
+    atualizarJogo();
+    avisar(fixos.length ? 'Pronto, completei o jogo.' : 'Pronto, escolhi os números.');
+  });
+
+  $('guardar').addEventListener('click',()=>{
+    if(escolha.size!==qtd) return;
+    const nums=[...escolha].sort((a,b)=>a-b);
+    if(jogos.some(j=>j.nums.join()===nums.join())){ erro('Este jogo já está guardado. Troque algum número.'); return; }
+    jogos.push({id:Date.now(), nums}); salvar();
+    escolha.clear(); atualizarJogo();
+    avisar('Jogo guardado em "Meus jogos".');
+  });
+
+  // ---------- meus jogos ----------
+  const bolas = (nums, acertos) => '<div class="bolas">'+nums.map(n=>{
+    const c = acertos ? (acertos.has(n)?' acerto':' erro') : '';
+    return '<span class="bola'+c+'">'+dois(n)+'</span>';}).join('')+'</div>';
+
+  function vazio(icone, html){ return '<div class="card vazio">'+ic(icone)+html+'</div>'; }
+
+  function desenharLista(){
+    const lista=$('lista');
+    $('card-copiar').hidden = jogos.length===0;
+    $('texto-copia').hidden = true;
+    if(!jogos.length){
+      $('total').textContent='Nenhum jogo ainda';
+      lista.innerHTML=vazio('trevo','<p>Vá em <strong>Fazer jogo</strong>, marque os números e toque em <strong>Guardar este jogo</strong>.</p>');
+      return;
+    }
+    const valor = jogos.reduce((t,j)=>t+comb(j.nums.length,6)*PRECO_SIMPLES,0);
+    $('total').textContent = jogos.length+(jogos.length===1?' jogo':' jogos')+', total de '+reais(valor);
+    lista.innerHTML = jogos.map((j,i)=>{
+      const conf = apagando===j.id
+        ? '<p><strong>Apagar o jogo '+(i+1)+'?</strong></p><div class="linha-btn"><button class="btn leve" data-nao="'+j.id+'">Não, manter</button><button class="btn perigo" data-sim="'+j.id+'">'+ic('lixo')+'Sim, apagar</button></div>'
+        : '<button class="btn leve" data-apagar="'+j.id+'">'+ic('lixo')+'Apagar este jogo</button>';
+      return '<div class="card"><div class="jogo-topo"><strong>Jogo '+(i+1)+'</strong><span class="muted">'+j.nums.length+' números, '+reais(comb(j.nums.length,6)*PRECO_SIMPLES)+'</span></div>'+bolas(j.nums)+conf+'</div>';
+    }).join('');
+  }
+  $('lista').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.apagar){ apagando=+b.dataset.apagar; }
+    else if(b.dataset.nao){ apagando=null; }
+    else if(b.dataset.sim){ jogos=jogos.filter(j=>j.id!==+b.dataset.sim); apagando=null; salvar(); avisar('Jogo apagado.'); }
+    desenharLista();
+  });
+
+  $('copiar').addEventListener('click',()=>{
+    const txt='Meus jogos da Mega da Virada:\n'+jogos.map((j,i)=>'Jogo '+(i+1)+': '+j.nums.map(dois).join(', ')).join('\n');
+    const ta=$('texto-copia'); ta.value=txt;
+    const mostrar=()=>{ ta.hidden=false; ta.focus(); ta.select(); avisar('Toque e segure no texto para copiar.'); };
+    try{ navigator.clipboard.writeText(txt).then(()=>avisar('Copiado. Agora é só colar no WhatsApp.'), mostrar); }catch(e){ mostrar(); }
+  });
+
+  // ---------- conferir ----------
+  function tocarSorteio(n){
+    if(sorteados.has(n)) sorteados.delete(n);
+    else if(n && sorteados.size>=6){ avisar('O sorteio tem só 6 números. Desmarque um.'); return; }
+    else if(n) sorteados.add(n);
+    document.querySelectorAll('#volante-sorteio .n').forEach(b=>b.setAttribute('aria-pressed', sorteados.has(+b.dataset.n)));
+    $('contador-sorteio').textContent='Marcados: '+sorteados.size+' de 6';
+    desenharResultados();
+  }
+  $('limpar-sorteio').addEventListener('click',()=>{ sorteados.clear(); tocarSorteio(0); });
+
+  function desenharResultados(){
+    const el=$('resultados');
+    if(!jogos.length){ el.innerHTML=vazio('trevo','<p>Ainda não há jogos guardados para conferir.</p>'); return; }
+    if(sorteados.size<6){ el.innerHTML=vazio('conferir','<p>Marque os 6 números do sorteio para ver o resultado dos seus '+jogos.length+(jogos.length===1?' jogo':' jogos')+'.</p>'); return; }
+    let algum=false;
+    el.innerHTML = jogos.map((j,i)=>{
+      const ac=j.nums.filter(n=>sorteados.has(n)).length;
+      const nome = ac===6?'Sena: acertou os 6':ac===5?'Quina: 5 acertos':ac===4?'Quadra: 4 acertos':ac+(ac===1?' acerto':' acertos');
+      if(ac>=4) algum=true;
+      return '<div class="card"><div class="jogo-topo"><strong>Jogo '+(i+1)+'</strong></div>'+bolas(j.nums,sorteados)
+        +'<p class="resultado'+(ac>=4?' premio':'')+'">'+(ac>=4?ic('premio'):'')+nome+'</p></div>';
+    }).join('')
+    + '<div class="card"><p>'+(algum
+        ? 'Tem prêmio. Leve o bilhete de papel na lotérica para receber e confira os números nele também.'
+        : 'Desta vez não deu. Os números dourados são os que o senhor acertou.')+'</p></div>';
+  }
+
+  // ---------- modo: escolher pelos finais ----------
+  document.querySelectorAll('.modo button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.modo button').forEach(x=>x.setAttribute('aria-checked', x===b));
+    $('modo-volante').hidden = b.dataset.modo!=='volante';
+    $('modo-finais').hidden = b.dataset.modo!=='finais';
+  }));
+
+  const finais = new Set();
+  let nJogos = 3, gerados = [];
+  const doFinal = f => { const r=[]; for(let i=1;i<=TOTAL;i++) if(i%10===f) r.push(i); return r; };
+  const poolAtual = () => [...finais].flatMap(doFinal).sort((a,b)=>a-b);
+  function erroF(msg){ $('aviso-finais-txt').textContent=msg; $('aviso-finais').hidden=!msg; }
+
+  for(let f=0; f<=9; f++){
+    const b=document.createElement('button');
+    b.className='d'; b.textContent=f; b.setAttribute('aria-pressed','false'); b.setAttribute('aria-label','Final '+f);
+    b.addEventListener('click',()=>{ finais.has(f)?finais.delete(f):finais.add(f); erroF(''); atualizarFinais(); });
+    $('digitos').appendChild(b);
+  }
+
+  function atualizarFinais(){
+    document.querySelectorAll('#digitos .d').forEach(b=>b.setAttribute('aria-pressed', finais.has(+b.textContent)));
+    const pool=poolAtual();
+    const lista=[...finais].sort((a,b)=>a-b);
+    $('pool-titulo').textContent = !lista.length ? 'Nenhum final escolhido'
+      : (lista.length===1 ? 'Final '+lista[0] : 'Finais '+lista.slice(0,-1).join(', ')+' e '+lista.at(-1))+': '+pool.length+' números para sortear';
+    $('pool').innerHTML = pool.map(n=>'<span>'+dois(n)+'</span>').join('');
+    $('j-qtd').textContent=nJogos;
+    $('j-menos').disabled = nJogos<=1;
+    $('j-mais').disabled = nJogos>=10;
+    $('j-preco').textContent = reais(nJogos*PRECO_SIMPLES);
+  }
+  $('j-menos').addEventListener('click',()=>{ if(nJogos>1){ nJogos--; atualizarFinais(); } });
+  $('j-mais').addEventListener('click',()=>{ if(nJogos<10){ nJogos++; atualizarFinais(); } });
+
+  // Filtros de forma do vídeo: dezena (0 a 5, o 60 conta como 0) e final (0 a 9).
+  // 4 ou 5 dezenas diferentes, 5 finais diferentes quando der, nada repetido mais de 2 vezes.
+  const contar = arr => { const c={}; arr.forEach(x=>c[x]=(c[x]||0)+1); return Object.values(c); };
+  function formaDoVideo(g){
+    const dd = contar(g.map(x=>x===60?0:Math.floor(x/10)));
+    const du = contar(g.map(x=>x%10));
+    const queroFinais = Math.min(5, finais.size);
+    const repFinal = Math.max(2, Math.ceil(6/finais.size));
+    return dd.length>=4 && dd.length<=5 && Math.max(...dd)<=2
+        && du.length>=queroFinais && Math.max(...du)<=repFinal;
+  }
+
+  function montar(){
+    if(finais.size<2){ erroF(finais.size ? 'Com um final só dá para fazer um único jogo. Escolha mais um final.' : 'Toque em pelo menos dois finais lá em cima.'); return; }
+    const pool=poolAtual(), vistos=new Set(jogos.map(j=>j.nums.join())), out=[];
+    for(let tent=0; tent<6000 && out.length<nJogos; tent++){
+      const p=[...pool];
+      for(let i=p.length-1;i>0;i--){ const k=aleatorio(i+1); [p[i],p[k]]=[p[k],p[i]]; }
+      const g=p.slice(0,6).sort((a,b)=>a-b), chave=g.join();
+      if(vistos.has(chave)) continue;
+      if(tent<3000 && !(bom(g) && formaDoVideo(g))) continue;
+      if(tent<5000 && !formaDoVideo(g)) continue;
+      if(new Set(g.map(x=>x%10)).size<2) continue;
+      vistos.add(chave); out.push(g);
+    }
+    if(!out.length){ erroF('Não consegui montar jogos novos com esses finais. Escolha mais um final.'); return; }
+    gerados=out; erroF('');
+    $('gerados').innerHTML = out.map((g,i)=>'<div class="gerado"><strong>Jogo '+(i+1)+'</strong>'+bolas(g)+'</div>').join('')
+      + (out.length<nJogos ? '<p class="muted">Só deu para montar '+out.length+' jogos diferentes com esses finais.</p>' : '');
+    if(!reduzMov) $('gerados').querySelectorAll('.bola').forEach((b,i)=>{ b.classList.add('entra'); b.style.animationDelay=(i*40)+'ms'; });
+    $('card-gerados').hidden=false;
+    $('card-gerados').scrollIntoView({behavior:reduzMov?'auto':'smooth',block:'start'});
+  }
+  $('montar').addEventListener('click',montar);
+  $('remontar').addEventListener('click',montar);
+  $('guardar-gerados').addEventListener('click',()=>{
+    if(!gerados.length) return;
+    const base=Date.now();
+    gerados.forEach((g,i)=>{ if(!jogos.some(j=>j.nums.join()===g.join())) jogos.push({id:base+i, nums:g}); });
+    salvar();
+    avisar(gerados.length===1 ? 'Jogo guardado em "Meus jogos".' : gerados.length+' jogos guardados em "Meus jogos".');
+    gerados=[]; $('card-gerados').hidden=true;
+  });
+
+  // ---------- avançado: método dos dígitos ----------
+  // Histórico embutido: 12 caracteres por concurso (6 dezenas ordenadas), do concurso 1 em diante.
+  const HIST_RAW = "040530334152093739414349101129303647010506274259010206161946071319224047030520213856041737384753084354555660041821253857152537385859041619202743183247505456021623274753123335515260203234495860061013192051232736374256051012242560112528303351063336464953010931384656173739515259010814283343244350545556102250535758131720334451030622245460030814435658071415293850171928454856051433364344051733394249131517405357041621235457031317252951060722385260104243455455121637455256030508124647122635383947071119243336020617252658141829384447073037445355012324324660031725354856020528344750071333354355061621445758172324254247153038465859031316384246050918213656021423293852020720355159071617273459122730374449020813283454031415202138081829424459060813243152092526404149081223505460010520253234121315263348121417274752010312135359253445535658172327404358162733434553011934434448252628455157022434373850212435363749081718233353212940495457122225313246021317253143232837404851102341475460151829365153041516244257040610253440061530374547062122343654040511283240041829374345133442445559092126405254020410353960010305232451022228313653081828515255064045465060040726404258051114355356131431333543112430334660142930464851011829313739192037424456010709495457010413213852031331434649051624353839020416245152212429345960011344484954183143525758042225323352122034374243072628345455061218374754040614202438051332364251202527334253092225375657012136384750031627404546022941445355111720394353131416263242051534415257254147535659061011283240212950515459030918212343010910324654132938424953040917273044070935414450050619343957042532365260212235405359011725384559151619222649051427374041031326274142073141444655101322414258081519205459061820405053083236444555151631414351253234425160061623242838323541555859071120284548124450525455031620435256051215295158023031424547081024334548123032354344172342495255041317214144041417435158091116355058021342525458062530373941212333384851082736415356041014192844101923353956121322575960011128333848020931354550011321375152074146515558042740434654101426353649172829424950112223365259011013204250010304284553223538394159051519262733050623262753062329395160012733355155030510284660020711164044091621344160172243465559142324252651063641444858172734424346041531384153051021324042010305234158012628415460041112194349252832334243030917323744070914172432051215192952010818233540101637505257121519344451052022303555122444454953111929444755293139415158263240434654182026345156030719245355152324254757132126324152203237384858102033404550061529455759030923303235061230313550072837465358141830354259032732454951121740424754232628364249131436535560132743505458051930485255020622242858071618202144020416213758010238495059112627374248131640434559111321333945084041445356162736424459192229374159030724323645152541424554022229314155102550525760073136455657091315374142062133444647252838415759113135405657040721222856111620233247192433475060082744515360021632374357031023303446163234354156213640495455072541424355152330344955041726325154111224374456010421223056161920324455022126323452010405192834071250545560131520334358040633435960051620305456112048535860080926435053010513253133071634415053022338464854010845465558050610213347171819254952050927354045142426293154091024365658101723274752111318263947161930373848223945535759042638405256101518223155042331475859051620253058051131384753091423243336252834424854070814303236123237415056293537444756031325334760060911171850060720253036072526304057051617182241132324344553050607122835222528414557071224314450032042465152012028333641052223243460020507334953242728384157092648495758122530404160071317303747071134414259051127385360193041475657131617264144041125293955041125395055021428293132222430323841142330414750141624373853053234374058122122284350062428435156162027303548031920314053121617192348202227475053041131324849111829444756263133404954081522253047010304212353212340445152293233384648050714212351101112243540020414233751011320273537232829344244042735445253142324264151072333435759021822263054041416315254010409364648051213162750091012334260051622234356162934495154040607122441101214333536112246515658071241465660011012264852193033394052080928323854101523304357151624415960072025444749192330465560071638404152021422233760051921545658023032354553121721324042131920293154232429475355162831414559072033374656192939474954052944515759192334375258040607152151101227334952132932384450011421354260010440425154041823333960161724394657010510243133020516264454010509425158101325354348031219274546053841454855243340415559132230314757091028465556313437385354142248505356242840475052051216182224173536394354222829434748233648525358051418434654071222343853040715163540152331394749061235364050051535424549101114203158061834424547010205243246071622283637111627475559101328295459111843445053051627435658071627314660012428384058242934475760021232384748021822495157142833444956182526313449082431363855101231384556051214214559020429333553162635455258010427384244011323335456071221253442081532454952091641425253122930435759053537384551123743555660082232334053182729364659061016344247073032375054031314244351082830324660172632364355081021253850263740475258041317273950161728303654041017243054101117313743010607294857071030445459030511143848132029424357030523304647021015215859061523313759111726364852032433485257072031325053081112172047152425334255030509455152010824344956010913505159171823283153111630365154082023345258041724424656021415175059031722273340151724273248132432344353081517394349192330374955151720293060171922262748020307184553062433384550012231465157111628293045081821223860050623253951132126294247081123375158053132365159030412293851072341495158031232344050060819224352172038435558060818343847030821253031202641465458143336384149061322244244121333535456161823354459171819384953192830385257081419304250082225485254153035394357172833365359051123295458010915224355020615185657031820244254182028324953081529364960101920294159091320324158020628495057010405114459212935363854162728343956071321243350071021274849081119303950032028464752041531343738030527334458051015454656283233343555010430414558030408343637040831405358101927333946153640425152151639454857051324333435070828323851050810151844091519223642091217323435152528323845061415254952283940444558192934414748081024263249032131365559061417265052081228313437011333384556010621253249010307183550040912135253131821275359030823314857061428474956141522232537030719343739032543455256061619475055042228304449132749525758040619283549353742464954111733344756172935404357040513174654041328305359144749515859081322465158161738394556122146485657092247495254044346535458152931424760052331334549081017303345081218233849071431575859061317253653021118303258012036394955162335375557050823344451101320323849073134353745061317182037113138415758131722252941030914153257153233353651121314315051030916203360061722294059021017233244051821293548070818394352082324283147031823485658040915173439151618283847141725303952132940455159060720414355070823303253122433363957111338394554021829303660111345465355060708133359040518252851010318345058131442475559012527294959101329475355010225435054111428435460222729404256051634385053040609234551161831343954101922293037071338465560040811122944152541464951042444495253062332354155061119274159061319243037020615585960253043454749162122334849151833505355061319445455121631485760050810273151021216242654030525333649030810132460081214161946010313222932262931495057192729385059092330424955082334394352122432404259070818223949011319455658081622305658151639404751121620455360012028324447021928485154051122274650101324414256082026374249262830323450111843485258101136414250133539455160121942465960010913173334173640445156142437404245142729313457032448525354101332474960111214195456052329424548092433414854102425295359262839454860101820245657050919243134061011404156012637394348353637465159162033585960030611203641142934405152051138465354042736404255041823255660012730495155011236385559070818254748071626294555010405162349010214334956072427404149223742485859091627383951242834384353061120343740182229323842242530424350091532414249081025324855143140424446032125375458020305222644212538535859042736374760021112354043171933374050051227334356040515263354010714414859112130354752060731495160081215414753081637505558111833575860131417314150151929374153061113214052091634375357283132355153081222274355172348505354020314243140011323314860011845565758021124273045020418273450031113152643020710172260010810364351070913394547040609222944052534394649051033404159070835435358011216264654070817353953041224333654020716293250061723283541072133353958033237394753123144515456031423253655091836445760010616365052172734485155030935374149010507374047041214304259081324324244051833435657021516455054061516232835061719495053021226314346272943444554091538404252012138414956111224323338141526304254061035454956121628294750242627363959020717344150202325325460041223263946021621374357011012254957020312212356010207193551042447485057101733425458040720253850042324252942020722354359030413344250041230474959052737384150121718303258012336434759303139454859121744454660131727294056091221373954010926404748030745475355031016303750011924425058152232385054040830333759121620212950041225343548142129344647103538515260030514293451051037465458122742464750031535415760021423285056203136374551252629365254071028505159081013395456021123354259040821324348082737425356050817353748101126273141203134375460171929314457063138395060020619222843091419354258092934434556031516335157033842475556142126293648051924343943061247485258030409293252192935425557010711373856111920224248061418244860030510212857031337475659023036434860182635414760020827324956021521314657051115232530010405333748102832414757111338395457091523454656020811414650091937395057202130404752102930344352080922254144051925465158101721324546042933363842041017274152011526515459060709203348102128404147060708274553182430425156232838425053101432475056021341495153033233424850151723333949131646535758101617344451183133495758172228385259050616243460092330384447070811183743172931354359072232363851070930445160011634364548162434445457141920404852020344475054141527424448172732344756080939444958072225445960031619323558061423343844303846515659031724252744032431424353111540414247020317495059041823313754091234464757020817224244394042475960020811121935152432505357081131334257232627415153052736404648101926284454212225405157272942495051082134404352010510174758051831435558041930345759102042445259182024365358040812414560131520283136111237384354102829354246253037464951041824435156174142444560213237525360021112142239041331334751173337505559011221323444244050525460202434395460070917212254151619223435011942444952031826515356202428374144024143555758051122313541072122434657030408304554182036535458041821343859131632333456182350525558051720324155324448515359020415165557071424293539093637415153010919255052172226283842031527293653010628294649041921262954143036384659091223334551172026284849052833363738232530464759040812384452032531414360051724525557010935414857121319414549021539505357022021275160082236374652213334404159192326313336041032334960162735394957202837464955071719343639021721364253081425394551010321254448071318293145051422293344022122304152152735505759061923374950052531333751101115275360050818425259031223414758163743525859040827445459010512475259030511143358224144465254012341445152234142484959142434394955021118273054011639424855050818243357051221323335464751545759242532345057071322334851030511333957061819333453020416213653021140484955151737485059081320263342053036395758010426284158051314183057010413305160132535415056052128345457041114334445151831333456010830364753121620313845093033374041142325283853030507091732121618274258031528313951151729353659010834415358081224404349162232384045041020434647041618465659061519243132132731344758081746485660022127293238021015182939080915384160010406082528052425264260032029404458041631365455071520212329091718325355030421222832182436445558293839495358121527375160030725314058051016232627294043444547040612374142020417334855042736374952071315344248010612293458020313374654021121303552141940475558070912192041080925415760030817262849050911202560061931345156092444515558041323294647010219323952023342435155052131394056020708184045182228293953102728294052061017335153182033444760202634515254051617202432010823375457243340434649151626294357050617333954010318204249011126515960102736394152043644465356060728354351022024273652010628394455101236445457131825304651142125485160101113353958010506173150284042545557010208101448031621283857020517293452142426334560071011134357081115165257152734424953131418274160121516202732060838505359020304154959182024455157011214163745010316184142092123304156020823333755012244474950041619282949071930394357061025324349041014252856252744474857091728454953050816234153050737435354091819434754082532343644031023294750101216213953041019323342050609111837030634414345051224283637111820344156091624295256041738405055102023284243052029334059122139405055020406102345032028323646062431354257021820323748092024364042172324274956010930333440192327384149091021364148101621232736031314164152011721334856112021305052143135384455071718334142060710122457091123354651101928415556020306354958011528435057041543475060030920365354070939434460060811142952061426284245040925323343043234435258030629364759031516222554183037414450040913172047010617273540082021434455103441444554073540445055041718545659264446495556041419394560071116183349030729334256043142525759050814242930081624395260121719324755051823324954010816343649122730335255051016213958092229365156040506192339073132343743192125284350020415182536092831363742102740464958093740505860031526283158033035444760011018194449031619243360061028333453062331333952272829324855070823364654151728313552010414212551142029364447061719344655041214212628202840415158092431444849092941434649233031545560050634465355010305184048040742474851182225303141051731475153061417264049204042525460222830313554202843515256040520475356011114234248111327344649031013304157061228435256050724253647060739475152020312163747111421303349333847505255012230455053052228475960123034445760182026314445020429525660051012202937040923272830021021354354070812131541081719404349092044525960142127313550101119375356031116222533172049525759020912143254061324415053172026275557030619205860363739495460222936414858161923283958031011395456283236495560080911485360070930333855051025394352041314262935020611363748091122323556011220264554051417303538030709103134031531364854022333354050031126344553052930364148102530475051040713252758051115284350102329313346023334374153051543485255051437434658050819264857151735424748192127415357313234405055103140505556042830313554102336505260123032404960091219223537052023273949081112151822222932495459030519243035101620264955030817203853051821263959131424394045011537394852080912224249101325262845113445485154091923293257020815253445021034374350103740435759030911243651203334575860030836405153010224405159052734464852021435394951021723434451070914182939052338395154263335384353021526273052112647555759040639465458192329314153101422414253050708091139041826364153041736375156131924465060061033394260042030414758031617445360040515172751050924313342010239485259132627283552131926405860131721394059021448555860050911223640121831505960041624253056081429353640061016202954081114303638042339525556083040445960202126293136101528313338020528335152111231334252173032404256010308132752020314233450184047545758091123303154011324404450040629485051020515204357101443464953020511135659141530535560082232435356434446535459031623255156021015445657081946515254071415202335030511364446061922344345071032434754070824303347071225263239080914325359070912194554052022282930010426394349384244525860012729385052081325344248061329303537111416283446040516182751172425384155104751535960102143475355061525374855182931445157020516203543101118193050163536415254102327435359070811394350081821304849092426394657030513243559252628334251010608102527031420224951013238475154022035384551011819334360071014165459132130365960011120374052050742465060192031425156081921364259071719264050123240474859091945465456071238394556091920505160030429364555133336415056091824353659031113273247020838424849111724394649061321223146011924265255031516353747061012172853021617255054232730373844021219223658253542455257101320404453022426323550122737445459020713293843102126293238051624323846020405274959030408114749033640465860072739525557062128313343142528455358091121495354020512132535020517185459051236455058031452555760112730404457051316172755070923444655021830314556273536374259122838395156182732435052222931435054011628394457041927282931071219344053020812283343041824283944111624354650051117194448294852545558030407152756143233404251343943565760092634435354111225334854020910212738131620263942070827313251031417323739071017243857182931424353041920243943061926475058182940425054081232444648060824374145131533455455213744464957263640464951031922243549051245525659070810122756172130485258021116183645193139445359020513173944030821252743030715293860071629363850061518243044083944475356071519343755091222394860021922304652050913334054162425424559041314404652031822345558041545475052011323243057222326373848071431333649023435424355020628365156172936385356121320303449122032485254020527284855051932414958061324324051011928333941012529365660020618305256262731384445021011335257021428505758061325324757042729414852143233364152060814263640151634424659020416334451020630343552041427385052313644474954050925273840132228294048022432505459061116264453040613343751232426415253010210192037041335545658023436385155102533364058121823254550021233575860010203112843121337444851041026374757030446505659102737404755214850545760091421263652172728404455060911344153013539535556172024294953042730365459010610344054040917232853042225384551011524262848010331324352062645505660040918444648071224273049021424283550041314444957141828414754040507274558061127404649082226333754101831435759010713293754062243515257030416223642021012304142010206091632031418344249244650515256171830353958010627465159010817444653040817293145112835424658172831565758161723425960041314184959041820344560071738455256080928414855050615235659073135364648111418303339050823323356222531394144021240465253022630354654101628475159163236424448041315193658111517343549101628334853121324414244021123314244132129344757011228293448080925415455131829325058061033505156232735525357081020264958031727324754052437444958071112303957071520233041022130354550040611244548041738445360020910182128194142444754101216203253091321273656021519212338071824263946202122294660303249505253020523335259010407101152041618314546071517314254081216293758203036384753232628545560101223374751010613203643253844465354183739414351050611323660021530384853192425284258051518314253151824424656032932465560202742454647071621353638062728334648010405144556131521263046111425325159030630375356253440495160010614173336141525303134010413173848020917184547032227285054024347484955083943464758081921305256232932364549040511194151072034404455041023333855313638414249040917182138060708234353020508424659010507101245051016445052293136424753031015353658092332354657081024455660081222354044132027315360022124274051091921303142011537424654073132415152050617435459020613265360010409353653242847505158061317364251041831444649141721274349052026313344283140424658032326314754092024435152050817424647132327343857102224383949040507214553334349505659022732414758112236404552030514354352202632414557262934385060042024354759010730434454042944474860061824275659010211133649091023334451082328303251192633355152010524475556010238414258162934354951020618233146232930334651032342434760161920283760101316223460081821313738192334404158121723385354151618202248243338424454172329385760082735384144072426284457012122273245071633425058072428465356040611435456071014374554071119234049041020333749081734384251131627434858101425293357182027404955082123293648010511162056010223274551071224445156054047525557282931454849011719303347212731455556010305102042051023243547223042505859031834353656010211374851101528335152091117193552010227284647233738464751010608113350071335373951041232333448091218313950031831394651091437444655152437464958182330324256020513274153212426354553011024394558111314274456051518192138202934374557243638434458011217313746082330515358111324284445010610303338151841485058030918324056171933353952032326353949010711325159252729375051123134364856071620273652172932384550071930354247072128565859222638394550021219295059031016232729020824365152162035405360022536414253020916374458043031324753012231344454182331394957041219333638092339414958142730465260273337395860161826303134031042495457040619204041030828394259071423434453011017244251051827434959253438455360030509144146121725294152061633344546121324293241050842505159122837464853091017323446101525384753151820324849111921232752041029313435091214294256091318475260061837404158063334485359021013414953031314293343151720314148152223425157093637535560081529354554202730314053020508183048061314283545132528374356061116233642021421225160102425364748091036505355263242455559091215213136060729394155010628375658222341465360162635394445050711343550323744475460112627303441022027283238121927394145153039414559011220305260021831425156101114193948041938445255041038404548122530395657062022313334010822495253061834475257040616182138041526305455051127414254020608212534010513252629031342455659062543575859111326272850121846505355021617184147131422545658010534374060304247505558222334485354021314355457020923284553010304395153061116193156061934434554020613141744040829384950202128485059172227314957112035425558011516222543021420254145091223244654011025435056051732353757202332343745091113151951091127465153081125394160051012222846010426394755020610155356171826303337031923274045192231365253012226435053040921345459050612193060101121505154171932434851263342435354061132404859071324303253030729375460152728324855143446475657020307162742021722244851082836475058081518455960414448505457050824305759072228325658151733414748030613384951161822243443082628334154030437394850030913293051062426303449010645495057094041505558030511273544232432384041081821223537131729454950010234394145253031344359061015243839020914223237132325355253222830335559011314212651103036404460020409354560020835424956162345565859040514374060010531323742141736384460031017212243010523252831112324264052182030323340031117335258111325394656052528415354102837434447014547525355071839414451131623243235121626405657051020575859051619375156031030445356091019353741162728475960010423323859071418233259030715404554112334414656011017184548162325283044051122245153010319234758061722303750161719284558213135535457020305101534030614152125092225475258123445535558202335364448081127284346111226303753020709182125091015284345121518215156293543545657062733394060032535384448041013232757114043454757060915223948161823303233101333353642041417435256162933394244022021334857030918235052042125333646161720223850112837455460253133394345101516192835202236384143093442454659121630525358011738434547020314203046051113193031102628515359031023364352041718375256020809152234101621294455021415193559082335395659010310172324031224405152061024294355101632404254072429394552091316173647010924384849061820244348091112303943080939475759040810214554040639445260083340525559122024283357010614223056102132344857141619213355092136385253092629424345092533354049152733364145050820284045021422232947152022243455082127354356011825373943172526303250050615253953040507344260022732364850262835384855101319324060133032394654353639444852082030324859051018243952041041445254091620545759011216175260041927385457081124264757121419255259031628323437020622445557222329323845121617183437061519373953041420244650050610142236212932354350092829343655233643445556101431344558051039424654152230324058112426343759192028343644051113215354061733485057020512324044142629353739072021244056010714313546082124255257153738424950030610173437202236425260042830384659283440435051010514233545111922333453010914202554041439415458222733425859013744464850081018343956022832355458081127353651062330365356163240465356171827323958041117182148021011243856112225275559234146525459023646485760071432374060042845485260010607082356162023293547042446525556102331335152111529373944071124364258061518333740042738405859182337395055061419203953101833384043060713172256303536384952070819232758141623304560062526353840061222283144060941545658101222254254142229323335213853565758071447545660152527454650030611272846011819294454101926353839101927315153083132333850010506374453505156575859122227374055040712222639062535434653182229343647101320373854041923295659040536404456080911253941333640444554081015232534061019242529101436535560041120303743062527354555021113263259030509404247031734354048052627344248243334354660101213202254121518305255081823374258070923335759050612152243131626353739021115303639010214375558102240465558131835404142062533424849011819335660072026373839122125373849043543464753021819233453031424273856051032384849081118374051101112373859111315172227081427345254041619313344162935434956061113192451092428454951020818273860051520273058011011133549020818375658040617345157031340444650021012274556111316243146032736394043083844505660192229414459041216344449051012182533014144465458173943465253111421254650172530354257041927354044010919213454042829304352111220404146192126314249132024253841081017293740031115212749141547505659021120314347013144465358071224273958010728304446111624465455061231324660131636535455020306182028051830353960192026515257062134465459092328404859010811223035010211123449041314213034142329415758172026364254101117193741074044505257021235515758071621335560060828515359161831394244171937414249081532335859212337444648232426384249021418293638262936495059081328313233072541475053020627374447010623263949313334353948092735454659142635384553011946474953080910244244111622303442081820243645161725474858053743495456031934445658273738434554010425272937073445515459102124363851121319364455092428374357020942444850101534365660072532435355082325394344091114314851021621425056021324355054101216212838010819333648192239464759132630344351153645515259091819224247121819274146101116214650021721285160041116222933050920253553040826334653071637535759070822272942081620213134142432384653012527284156031129354457011134364456152330353844111528364355031323414953112937384360173446495057012829323556122128374257062738424557061011435355162530404549222528323347111724253334273640414454232651525358050710324660041018303447011921233343102442434849101416303236061622384852082836455759033538405758052334455657131429304859022640424956162332505258013237444647020407163038060912273257091923323945061129404158071726395660041325405357070831343847040632354145042127294247141830355557072038434553112027285360113645555758072731394546070910192558011318264056050918242542141828353854030511343742111415183334050924273346014244474853091520293042040931474953273339525758051522265458011730374650313233395255040924444756152039414957091030374754182130313451010507142326202741545658121434353747072326272951070814233046092433434957020308192937142023394650102331375859203233484953041323283052011114232955141638394148061027284152020511244149151620384058081117334055020425365053051518274957102223375360081734374345051214202728282931505859142735405055122730364552042437435960041012143646010710123342092130414243020406294156022635394056060934373845051836445760122631363749061618334257010210374248091520334143061326283541010621293659202235404159131721314149020319404460092137394354171835364752182225274344030717204850122129545657071622385557031928335758163338465355091326385860091129303360131728294253030509354360032739464760032026454958060728424549011017263053021143495256030830333548284452545860061725354049063035394248142528414346020510293441202735395059021619314360333437465260101627343657303745545758081114394853121428424555172022354142111316365357123335364452091631415355041320222560091823424749081020272850020934495155082123344247041829474859162128414951040931324246172024274060043142454956111725385257071619222855030411404258080917305860020307485154051025324954252829344145192235414749091738414955031934414853061825304254073031415056031025365158192830344051050911164357313239424351101521242945142122293546032022323550061424343958203342445156011728374450042733353841052329345360040713253658040917193760073137424456041530363948031925444657232426444960121325373941020644465358121417181922051829354344113738414954020826324656111620243953072332414247060919385355131516204041091322252631122432374360111316354950082630313848083033374548163037394051091320223256050813273650111523253453262728323851051625364244041112444557020325394249061420394648081730365459273542445152092125263653081113333848062225293060101214323334011935404754213848495359081229435460131731435455042930384357022939495258071027354359072629344344091634364960032237404148040506142938101226293560060711263757030710112746021119275760103543485053050829394460020332354857020710203046161838485160031617373853103138464954051124273257031925374456030925282939113753555660192639454656081122252636072938404452080932525357010214284051052230323336051528323854011941464855041119253755020834384751121523323346094142464754020709254149010512131731151720353743112532374756011327415158131929424952183032354048142021314952020611151739132631465160081051565758101415243444091422244447213850535659283440415255101946474950154044454751152433495359161718283547081116213237031623414557111631374251020724435256030823295354020313205354011019343545223541425357052830385255083340424851082329303655051318233536151828425560223038394956014044455860020732464955203337384950021723283946101517202135040609315056010821273637013235444557203438404954111436415459051232384760080917193356233642485458173134405657031013254142111617414659222938434853103031334252040937434456010410225354081214303341072631384658051423464852091226294647111938475659051625323955112732405859162021394455031416384345143341424455030519264351212229344044040612343553414548515358083739505960081325324457041015394149071034474952131921354650051524344552031219414554081749515253010506162239032223445360030820363857021722415860232833385559040525323940011027363745032022374143041321264751021624384359081929384856041522535660030532565759141718283044010518495556101417182330171820374553283639445660010324375156092227303345122426313748061519203352012332333659020828344149102845475759122022252655020527304653253845535556202332363957032328343848102531373857091523252930010610303335040510345859012529434648052425333841131553545558192543444849032045525358020610143456031316252733021018253444091220303235040517204852192237445156061232445157050914303850070814193245091325394654112345535759101119335860162229353849060725283152081826274750091833384151030715222450062632353749121743444860041214414653293233353843121822314450373947505960051026353844030413293643141732363960101417192134022027305259010512365355142634364359101841495359051011222337091322315758011516253236021228364348101121232830151728343551101417253239072632354955011334395052343539475156142634545658071424535860232834434760041837384660030834404455111416303246030713295256161719224657051126354654021016324549071125515760071317242952032127323560102334535557041218212549202734445054142640424652030813141925050722234159061623353849031436424344061729354548053639414450040613212628060914164247091922245060101520353759053137475258091035445558010913165259132531435758051432405354113235404148141822263138142636395053051027385657022325334554082728324856061129375658051638424348010210323459093034445455020811224849040810272832092434394550081331334950021029315659041722283049082234425159182830394158093339435054204445465659061126324656091829373958062335363759132326294559143241434860111723364751102330314956202427465758072732333653051339515860113646535560061213203860063035384156172031344042071127415659121517304052031421223739052529304347010408214651012730414657040716354654212433414856161943535758101320404356042735455256081415212346012631344245040614192229030732344254101316183754071820263851031142454657102030424753041729305258010323274757172645464853091631464751061220414359020424303450121733414654091620474852092833434555131528374057093345555659112944454650072022294158151732333440041318395559101113252742021819354560092331495458011119202848061518313247061320344046030711353856030710253152021622273547101117243045070911395457101112192328122223244753050625424450143638465560071519354042092325263558161742455257071925465053052027284849062234364450063034414659162527304248081516234243091011254648192325364446061219285060112124264254021032333847274549535559043239485157020911254351202741475354072429414660041232454958010316184960142021394456212735485960053346475359111724263543162030343745021925444660192537454753131617344147013335394256021125323757132527303753102526333438020507115257222730435156141724283645193243465052082527384344071112193652041318425253041524404447062631465255101444555658071317334158010613184346012137405154193536374160031038404859081119394748032234444957011730404850151619434449203134384251081234394347091034363844142142475059021218283233101635464960212837445060071314333850011233415356192332343857061622243850010414264451051722375152021321384252203334404357141932445154070910144653103135455055061116252845073038394354273035445759202748505759061117204051081023343650233739475256031718192055293240424958020311253743162233344959070925375759030914202852131633434655030614335558010315254552030918545960013138404560011319465057252733464856172126283260012032435759142425313360010624475558051113334546082549525556102433354146020415283439011719295057082736373945151827313942102132385158111719264954052028385053041719204048243043465560071012152547111239434650061519253242142230334445293946475356071521375760041634435457023850545859061020545860011113274559152125555859132238465156012834365152020932384855021218212437010313163656050811153947092427364354010610304250031434354250040729323653273037404647013339495760040512343648040849515255013739404359072031545558103140525456011216172557030522355356051419293054131925293143010215264350050617374354062224495356041823485356021316314455121624315155030510273848021828384150081827284852070815172051020517243857022127465153020414182244052332344756050615173153022530394751011217193660050915242560101922263851021013404153061315193260041938434855082332343557040517275256040509174953061531384049093132404555030515375457151643464751112029475256081415333454111316343539111519234951014043565760053134375256102528363756021319205559142930505357030915273959131636394055151618323554192426343554142436444654104041454850052124252949091144515256080912164353010624272857142330323848102228424451335054555960022028384447082122424548202427465054023738465255041718264352173337414649303342445256203536373850082131415358030411152829232732545659092537415159172134525560182535404647101115385260051116274045061938414657112731414854032628374253081216193158091214162636042330394041182732395556101930404854070912132427030414354549112734555658142429324648030708343551011113143645041923364752041325364053011822424850091723263359091828343857040709152932121726344452101415354456223133374249070809132253143033354851123040465460082930363960081523394059010203072733041317214954041015373944062437525358040611384954212342495060050830313745012045485158051024254754010937394244091321323359101821244347192836374852070914354249182635414445031315164647101355565960062933385356062034445357030915173060012022233557060709434453010638475660101122263646010205141832223237414259012739404656091015464951162427314546031012193740071017354446070910212843081927323852060913204250182737434753031427334345152227325058023541464958031530324052061115284260060821324160010513264153161720284647212328365758061428315659061418293044041419233653041723333649031531424351011023314055082942495058070927384952142032373942151828315258092426384558222336405260011332364360042751525458082427374755010507225059172329304850254245485060171927323844111214204244040608182130033033354547020527364060050717414249021421223444273035404458091826315358111933525560040626283245050617275758053132485456060917272945161922244658020308111722222530313960133942444749071416213358141942454854061516243447021011255156011124333559061125454858202832354054081223274243182123435558082830373960050717515659051221334350021122305154303538394650141621395358031624304954162124314354020510354053101116374253041517405558232933424357162324333652041822263158020627394450061336435355111430384955111520213848163040474860011325353951081724434758011136434849142125405156020416214853142353565760010207183335061523363738242528374755050911171838053536414348041020252748081030385053040609132848010417334152071039404357051922444757192729435460122241455152020609163140041323284158020320253957071014273655063032384957021418313540050712293436050916404159131728293958101742435759041623243844222529374654061422303137102729373959032035384346061023254850102124283444171827365859101427284757041922232837032930394451091120324049010917222853333644464760283036445359081233373960141625333435283033435157";// fim-dados
+  const HIST_DATA = "sorteio de 15/12/2026";// fim-data
+  const CHAVE_EXTRAS = 'palpitesVirada.extras';
+  let extras = []; try{ extras = JSON.parse(localStorage.getItem(CHAVE_EXTRAS)) || []; }catch(e){}
+  let H = [];
+  function montarHistorico(){
+    H = [];
+    for(let i=0;i+12<=HIST_RAW.length;i+=12){ const s=[]; for(let k=0;k<6;k++) s.push(+HIST_RAW.substr(i+k*2,2)); H.push(s); }
+    extras.forEach(n=>H.push(n));
+  }
+  montarHistorico();
+
+  const TIPOS = {
+    dd:{nome:'dezenas', sigla:'DD', K:6, dig:n=>n===60?0:Math.floor(n/10)},
+    du:{nome:'finais',  sigla:'DU', K:10, dig:n=>n%10}
+  };
+  let avTipo='dd', avStats=null, avCache={};
+  const escolhidos={dd:[],du:[]};
+  try{ const e=JSON.parse(localStorage.getItem('palpitesVirada.montagem')); if(e&&e.dd&&e.du){ escolhidos.dd=e.dd; escolhidos.du=e.du; } }catch(e){}
+  const salvarMontagem=()=>{ try{ localStorage.setItem('palpitesVirada.montagem', JSON.stringify(escolhidos)); }catch(e){} };
+  const conjunto=(nums,t)=>nums.map(TIPOS[t].dig).sort((a,b)=>a-b);
+  const media=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+  const distintos=s=>new Set(s).size;
+  const repMax=s=>{ const c={}; s.forEach(d=>c[d]=(c[d]||0)+1); return Math.max(...Object.values(c)); };
+
+  function calcular(t){
+    if(avCache[t]) return avCache[t];
+    const K=TIPOS[t].K, sets=H.map(n=>conjunto(n,t));
+    // frequência de cada dígito em cada posição do conjunto ordenado
+    const freq=Array.from({length:6},()=>Array(K).fill(0));
+    sets.forEach(s=>s.forEach((d,p)=>freq[p][d]++));
+    // resistência: 1 = dígito que mais saiu naquela posição
+    const digDe=[], resDe=[];
+    for(let p=0;p<6;p++){
+      const ord=[...Array(K).keys()].filter(d=>freq[p][d]>0).sort((a,b)=>freq[p][b]-freq[p][a]||a-b);
+      digDe[p]=ord; resDe[p]={}; ord.forEach((d,i)=>resDe[p][d]=i+1);
+    }
+    const resist=s=>s.map((d,p)=>resDe[p][d]||K);
+    const somas=sets.map(s=>resist(s).reduce((a,b)=>a+b,0));
+    const r1=sets.map(s=>resist(s).filter(r=>r===1).length);
+    // atraso: há quantos concursos o dígito de cada resistência saiu naquela posição (último = 1)
+    const maxR=Math.max(...digDe.map(o=>o.length));
+    const atraso=Array.from({length:maxR},()=>Array(6).fill(null));
+    for(let p=0;p<6;p++) digDe[p].forEach((d,r)=>{
+      let a=0; for(let i=sets.length-1;i>=0;i--){ a++; if(sets[i][p]===d){ atraso[r][p]=a; return; } }
+    });
+    // quantas vezes cada conjunto exato já saiu
+    const vezes={}; sets.forEach(s=>{ const k=s.join(''); vezes[k]=(vezes[k]||0)+1; });
+    const ordSomas=[...somas].sort((a,b)=>a-b);
+    const pct=q=>ordSomas[Math.min(ordSomas.length-1,Math.floor(q*ordSomas.length))];
+    const minS=digDe.reduce((t,o)=>t+1,0), maxS=digDe.reduce((t,o)=>t+o.length,0);
+    return avCache[t]={t,K,sets,freq,digDe,resDe,resist,somas,r1,atraso,vezes,minS,maxS,
+      mediaGeral:media(somas), media10:media(somas.slice(-10)), faixa:[pct(.1),pct(.9)]};
+  }
+
+  function avRender(){
+    if(!H.length){ $('av-total').textContent='0'; return; }
+    avStats=calcular(avTipo);
+    const S=avStats, T=TIPOS[avTipo], ult=H.length;
+    $('av-total').textContent=milhar(ult); $('av-ult').textContent=ult;
+    $('av-data').textContent = extras.length ? 'com '+extras.length+' incluído'+(extras.length>1?'s':'')+' à mão' : HIST_DATA;
+    $('av-explica').textContent = 'O conjunto '+T.sigla+' são os '+T.nome+' dos 6 números em ordem. Resistência 1 é o dígito que mais saiu naquela posição em todos os sorteios, a 2 é o segundo, e assim por diante. A soma junta as 6 resistências e vai de '+S.minS+' a '+S.maxS+'.';
+    // últimos 10
+    let h='<thead><tr><th>Concurso</th><th>Números</th><th>Conjunto</th><th>Resistências</th><th>Soma</th><th>Resist. 1</th><th>Diferentes</th></tr></thead><tbody>';
+    for(let i=ult-1;i>=Math.max(0,ult-10);i--){
+      const s=S.sets[i];
+      h+='<tr><td>'+(i+1)+'</td><td>'+H[i].map(dois).join(' ')+'</td><td class="dig">'+s.join('')+'</td><td class="dig">'+S.resist(s).join('')+'</td><td><strong>'+S.somas[i]+'</strong></td><td>'+S.r1[i]+'</td><td>'+distintos(s)+'</td></tr>';
+    }
+    $('av-ultimos').innerHTML=h+'</tbody>';
+    desenharGrafico(S);
+    const dec=v=>v.toFixed(1).replace('.',',');
+    $('av-medias').innerHTML=[
+      ['Média de todos os sorteios', dec(S.mediaGeral)],
+      ['Média dos últimos 10', dec(S.media10)],
+      ['8 em cada 10 sorteios ficam entre', S.faixa[0]+' e '+S.faixa[1]],
+      ['Média de resistência 1 por sorteio', dec(media(S.r1))]
+    ].map(([l,v])=>'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+    // distribuição de dígitos diferentes
+    const dist={}; S.sets.forEach(s=>{ const d=distintos(s); dist[d]=(dist[d]||0)+1; });
+    $('av-diferentes').innerHTML='<thead><tr><th>Dígitos diferentes no sorteio</th>'+Object.keys(dist).map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody><tr><td>Quanto saiu</td>'+
+      Object.values(dist).map(v=>'<td><strong>'+(100*v/S.sets.length).toFixed(1).replace('.',',')+'%</strong></td>').join('')+'</tr></tbody>';
+    // atrasos
+    let a='<thead><tr><th>Resistência</th>'+[1,2,3,4,5,6].map(p=>'<th>'+p+'ª</th>').join('')+'</tr></thead><tbody>';
+    const quente=[0,1,2,3,4,5].map(p=>{ let m=-1,r=-1; for(let k=0;k<3;k++){ const v=S.atraso[k]&&S.atraso[k][p]; if(v!=null&&v>m){m=v;r=k;} } return r; });
+    S.atraso.forEach((row,r)=>{
+      a+='<tr><th>'+(r+1)+'</th>'+row.map((v,p)=>{
+        const d=S.digDe[p][r];
+        if(d==null) return '<td><span class="cel vazio">·</span></td>';
+        return '<td><button class="cel'+(quente[p]===r?' quente':'')+'" data-pos="'+p+'" data-dig="'+d+'" aria-label="Posição '+(p+1)+', dígito '+d+', atraso '+v+'">'+(v>99?'99+':v)+'<small>díg. '+d+'</small></button></td>';
+      }).join('')+'</tr>';
+    });
+    $('av-atrasos').innerHTML=a+'</tbody>';
+    // campos da seleção
+    $('av-soma-faixa').textContent='de '+S.minS+' a '+S.maxS+', média '+S.mediaGeral.toFixed(0);
+    if(!$('av-soma').dataset.tipo || $('av-soma').dataset.tipo!==avTipo){
+      $('av-soma').dataset.tipo=avTipo;
+      $('av-soma').value=Math.round(S.media10);
+      $('av-r1').value=Math.round(media(S.r1.slice(-10)));
+      const moda=+Object.entries(dist).sort((x,y)=>y[1]-x[1])[0][0];
+      $('av-dif').value=moda; $('av-rep').value=2;
+      $('av-pos').innerHTML='<option value="">Qualquer</option>'+[1,2,3,4,5,6].map(p=>'<option value="'+(p-1)+'">'+p+'ª</option>').join('');
+      $('av-dig').innerHTML='<option value="">Qualquer</option>'+[...Array(S.K).keys()].map(d=>'<option value="'+d+'">'+d+'</option>').join('');
+      $('av-sel').innerHTML=''; $('av-sel-info').textContent='';
+    }
+    desenharChips();
+  }
+
+  function desenharGrafico(S){
+    const n=Math.min(30,S.somas.length), dados=S.somas.slice(-n), ini=S.somas.length-n+1;
+    const W=640,Hh=220,L=40,R=12,T=14,B=34;
+    const lo=Math.min(...dados,Math.floor(S.mediaGeral))-2, hi=Math.max(...dados,Math.ceil(S.mediaGeral))+2;
+    const x=i=>L+(W-L-R)*(n===1?0:i/(n-1)), y=v=>T+(Hh-T-B)*(1-(v-lo)/(hi-lo));
+    const passo=Math.max(1,Math.round((hi-lo)/4));
+    let g='';
+    for(let v=Math.ceil(lo/passo)*passo; v<=hi; v+=passo) g+='<line class="grade" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="'+(L-8)+'" y="'+(y(v)+5)+'" text-anchor="end">'+v+'</text>';
+    g+='<line class="media" x1="'+L+'" x2="'+(W-R)+'" y1="'+y(S.mediaGeral)+'" y2="'+y(S.mediaGeral)+'"/>';
+    g+='<polyline class="linha" points="'+dados.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/>';
+    g+=dados.map((v,i)=>'<circle class="ponto" cx="'+x(i)+'" cy="'+y(v)+'" r="'+(i===n-1?6:3.5)+'"/>').join('');
+    g+='<text x="'+L+'" y="'+(Hh-8)+'">'+ini+'</text><text x="'+(W-R)+'" y="'+(Hh-8)+'" text-anchor="end">'+(ini+n-1)+'</text>';
+    $('av-grafico').innerHTML='<svg viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="Soma das resistências dos últimos '+n+' concursos">'+g+'</svg>';
+  }
+
+  document.querySelectorAll('#av-tipo button').forEach(b=>b.addEventListener('click',()=>{
+    avTipo=b.dataset.tipo;
+    document.querySelectorAll('#av-tipo button').forEach(x=>x.setAttribute('aria-checked', x===b));
+    avRender();
+  }));
+
+  $('av-atrasos').addEventListener('click',e=>{
+    const b=e.target.closest('button.cel'); if(!b) return;
+    $('av-pos').value=b.dataset.pos; $('av-dig').value=b.dataset.dig;
+    avisar('Filtro: dígito '+b.dataset.dig+' na '+(+b.dataset.pos+1)+'ª posição.');
+    $('av-pos').scrollIntoView({behavior:reduzMov?'auto':'smooth',block:'center'});
+  });
+
+  // todos os conjuntos possíveis: 6 dígitos em ordem crescente (pode repetir)
+  function todosConjuntos(K){
+    const out=[], cur=[];
+    (function rec(ini){ if(cur.length===6){ out.push([...cur]); return; } for(let d=ini;d<K;d++){ cur.push(d); rec(d); cur.pop(); } })(0);
+    return out;
+  }
+  let avSel=[];
+  $('av-selecionar').addEventListener('click',()=>{
+    const S=avStats, soma=+$('av-soma').value, r1=$('av-r1').value, dif=$('av-dif').value, rep=$('av-rep').value;
+    const pos=$('av-pos').value, dig=$('av-dig').value;
+    avSel=todosConjuntos(S.K).filter(s=>{
+      const r=S.resist(s);
+      if(soma && r.reduce((a,b)=>a+b,0)!==soma) return false;
+      if(r1!=='' && r.filter(x=>x===1).length!==+r1) return false;
+      if(dif!=='' && distintos(s)!==+dif) return false;
+      if(rep!=='' && repMax(s)>+rep) return false;
+      if(pos!=='' && dig!=='' && s[+pos]!==+dig) return false;
+      return true;
+    }).map(s=>({s:s.join(''), r:S.resist(s).join(''), v:S.vezes[s.join('')]||0}))
+      .sort((a,b)=>b.v-a.v||a.s.localeCompare(b.s));
+    $('av-sel-info').textContent = avSel.length ? avSel.length+' conjunto'+(avSel.length>1?'s':'')+' encontrado'+(avSel.length>1?'s':'')+(avSel.length>200?'. Mostrando os 200 que mais saíram.':'.') : 'Nenhum conjunto bate. Mude a soma ou os outros campos.';
+    desenharSel();
+  });
+  function desenharSel(){
+    if(!avSel.length){ $('av-sel').innerHTML=''; return; }
+    const lista=escolhidos[avTipo];
+    $('av-sel').innerHTML='<thead><tr><th>Conjunto</th><th>Resistências</th><th>Já saiu</th><th></th></tr></thead><tbody>'+
+      avSel.slice(0,200).map(c=>{ const usa=lista.includes(c.s);
+        return '<tr class="'+(usa?'usado':'')+'"><td class="dig">'+c.s+'</td><td class="dig">'+c.r+'</td><td>'+c.v+(c.v===1?' vez':' vezes')+'</td><td><button class="btn sm'+(usa?' principal':'')+'" data-usar="'+c.s+'">'+(usa?'Usando':'Usar')+'</button></td></tr>'; }).join('')+'</tbody>';
+  }
+  $('av-sel').addEventListener('click',e=>{
+    const b=e.target.closest('[data-usar]'); if(!b) return;
+    const lista=escolhidos[avTipo], k=b.dataset.usar, i=lista.indexOf(k);
+    i>=0 ? lista.splice(i,1) : lista.push(k);
+    salvarMontagem(); desenharSel(); desenharChips();
+  });
+
+  function desenharChips(){
+    ['dd','du'].forEach(t=>{
+      $('av-chips-'+t).innerHTML = escolhidos[t].length
+        ? escolhidos[t].map(s=>'<span class="chip">'+s+'<button data-tirar="'+t+':'+s+'" aria-label="Excluir '+s+'">'+ic('lixo','sm')+'</button></span>').join('')
+        : '<span class="muted">Nenhum ainda</span>';
+    });
+  }
+  document.querySelectorAll('.montagem').forEach(m=>m.addEventListener('click',e=>{
+    const b=e.target.closest('[data-tirar]'); if(!b) return;
+    const [t,s]=b.dataset.tirar.split(':'); escolhidos[t]=escolhidos[t].filter(x=>x!==s);
+    salvarMontagem(); desenharChips(); if(t===avTipo) desenharSel();
+  }));
+  function avErro(msg){ $('av-aviso-txt').textContent=msg; $('av-aviso').hidden=!msg; }
+  ['dd','du'].forEach(t=>$('av-inc-'+t+'-btn').addEventListener('click',()=>{
+    const v=$('av-inc-'+t).value.replace(/\D/g,''), max=TIPOS[t].K-1;
+    if(v.length!==6){ avErro('O conjunto precisa ter 6 dígitos, sem espaços.'); return; }
+    const s=[...v].map(Number);
+    if(s.some(d=>d>max)){ avErro('Nas '+TIPOS[t].nome+' só vale dígito de 0 a '+max+'.'); return; }
+    if(s.some((d,i)=>i&&d<s[i-1])){ avErro('Os dígitos precisam estar em ordem crescente, como 112345.'); return; }
+    if(!escolhidos[t].includes(v)) escolhidos[t].push(v);
+    $('av-inc-'+t).value=''; avErro(''); salvarMontagem(); desenharChips(); if(t===avTipo) desenharSel();
+  }));
+
+  // cruza um conjunto de dezenas com um de finais: todas as formas de casar os dígitos
+  function permutacoes(arr){
+    const out=[], c={}; arr.forEach(d=>c[d]=(c[d]||0)+1); const ks=Object.keys(c).map(Number), cur=[];
+    (function rec(){ if(cur.length===arr.length){ out.push([...cur]); return; } ks.forEach(k=>{ if(c[k]){ c[k]--; cur.push(k); rec(); cur.pop(); c[k]++; } }); })();
+    return out;
+  }
+  function cruzar(dd, du){
+    const res=new Map(), D=[...dd].map(Number);
+    permutacoes([...du].map(Number)).forEach(u=>{
+      const nums=D.map((d,i)=>d===0&&u[i]===0?60:d*10+u[i]);
+      if(new Set(nums).size<6) return;
+      nums.sort((a,b)=>a-b); res.set(nums.join(','), nums);
+    });
+    return res;
+  }
+  let avCombs=[];
+  $('av-gerar').addEventListener('click',()=>{
+    if(!escolhidos.dd.length || !escolhidos.du.length){ avErro('Escolha pelo menos um conjunto de dezenas e um de finais.'); return; }
+    avErro('');
+    const todos=new Map();
+    escolhidos.dd.forEach(a=>escolhidos.du.forEach(b=>cruzar(a,b).forEach((v,k)=>todos.set(k,v))));
+    avCombs=[...todos.values()].sort((a,b)=>a.join(',').localeCompare(b.join(','),undefined,{numeric:true}));
+    $('av-resultado').hidden=false;
+    $('av-comb-info').textContent = avCombs.length
+      ? avCombs.length+' combinaç'+(avCombs.length===1?'ão':'ões')+'. Jogar todas custaria '+reais(avCombs.length*PRECO_SIMPLES)+'.'
+      : 'Esses conjuntos não formam nenhum jogo válido. Troque algum.';
+    $('av-combs').innerHTML = avCombs.slice(0,500).map(c=>'<span>'+c.map(dois).join(' ')+'</span>').join('')
+      + (avCombs.length>500 ? '<span>e mais '+milhar(avCombs.length-500)+'</span>' : '');
+    $('av-qtd-guardar').max=avCombs.length;
+    $('av-qtd-guardar').value=Math.min(+$('av-qtd-guardar').value||5, avCombs.length||1);
+  });
+  function guardarVarios(lista){
+    let n=0; lista.forEach((g,i)=>{ if(!jogos.some(j=>j.nums.join()===g.join())){ jogos.push({id:Date.now()+i, nums:g}); n++; } });
+    salvar(); avisar(n ? n+(n===1?' jogo guardado':' jogos guardados')+' em "Meus jogos".' : 'Esses jogos já estavam guardados.');
+  }
+  $('av-guardar-alguns').addEventListener('click',()=>{
+    if(!avCombs.length) return;
+    const q=Math.max(1,Math.min(avCombs.length, +$('av-qtd-guardar').value||1)), p=[...avCombs];
+    for(let i=p.length-1;i>0;i--){ const k=aleatorio(i+1); [p[i],p[k]]=[p[k],p[i]]; }
+    guardarVarios(p.slice(0,q));
+  });
+  $('av-guardar-todos').addEventListener('click',()=>{ if(avCombs.length) guardarVarios(avCombs); });
+
+  $('av-novo-btn').addEventListener('click',()=>{
+    const nums=($('av-novo').value.match(/\d+/g)||[]).map(Number);
+    if(nums.length!==6 || new Set(nums).size!==6 || nums.some(n=>n<1||n>60)){ $('av-novo-info').textContent='Digite 6 números diferentes, de 1 a 60.'; return; }
+    nums.sort((a,b)=>a-b);
+    extras.push(nums); try{ localStorage.setItem(CHAVE_EXTRAS, JSON.stringify(extras)); }catch(e){}
+    montarHistorico(); avCache={}; $('av-soma').dataset.tipo='';
+    $('av-novo').value=''; $('av-novo-info').textContent='Concurso '+H.length+' incluído: '+nums.map(dois).join(' ')+'.';
+    avRender();
+  });
+
+  atualizarBadge();
+  atualizarFinais();
+  atualizarJogo();
+})();
+</script>
+
+</body>
+</html>
