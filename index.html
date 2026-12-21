@@ -379,9 +379,13 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height
 
   <!-- FECHAMENTO: quadra garantida -->
   <section id="aba-fechamento" hidden>
+    <div class="modo" role="radiogroup" aria-label="O que fechar" id="f-modo">
+      <button role="radio" aria-checked="true" data-alvo="4">Fechar a quadra</button>
+      <button role="radio" aria-checked="false" data-alvo="5">Fechar a quina</button>
+    </div>
     <div class="card">
       <div class="passo"><span class="num">1</span><h2>Escolha seus números</h2></div>
-      <p class="muted">Marque de 7 a 20 números. O programa monta o menor grupo de jogos de 6 que consegue para fechar a quadra com eles.</p>
+      <p class="muted" id="f-desc">Marque de 7 a 20 números. O programa monta o menor grupo de jogos de 6 que consegue para fechar a quadra com eles.</p>
       <div>
         <p style="font-weight:700;margin-bottom:var(--s2)" id="f-contador">Escolhidos: 0</p>
         <div class="bolas" id="f-escolhidos"></div>
@@ -391,7 +395,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height
       <p class="muted" id="f-todas"></p>
       <div class="linha-btn">
         <button class="btn leve" id="f-limpar"><svg class="ic"><use href="#i-limpar"/></svg>Limpar tudo</button>
-        <button class="btn ouro" id="f-montar" disabled><svg class="ic"><use href="#i-rede"/></svg>Fechar a quadra</button>
+        <button class="btn ouro" id="f-montar" disabled><svg class="ic"><use href="#i-rede"/></svg><span id="f-montar-txt">Fechar a quadra</span></button>
       </div>
     </div>
 
@@ -408,8 +412,8 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height
 
     <div class="card chance">
       <h2>Como funciona o fechamento</h2>
-      <p>Fechar a quadra quer dizer: <strong>se 4 dos 6 números sorteados estiverem entre os seus</strong>, pelo menos um dos jogos acerta a quadra. Se saírem 5 ou 6 dos seus, a garantia continua sendo de quadra, e pode vir quina ou sena se tiver sorte.</p>
-      <p>O fechamento não muda a chance de os seus números saírem. Ele só espalha os jogos para não deixar buraco. Compare o custo com o prêmio da quadra antes de jogar, porque ele costuma ser bem menor que o gasto.</p>
+      <p id="f-explica"></p>
+      <p>O fechamento não muda a chance de os seus números saírem. Ele só espalha os jogos para não deixar buraco. Compare o custo com o prêmio antes de jogar, porque ele costuma ser menor que o gasto.</p>
     </div>
   </section>
 
@@ -825,7 +829,20 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height
   // ---------- fechamento: quadra garantida ----------
   // Cobertura: todo grupo de 4 dos números escolhidos aparece inteiro em pelo menos um jogo de 6.
   const FMIN=7, FMAX=20, fecha=new Set();
-  let fJogos=[];
+  let fJogos=[], fAlvo=4;
+  const nomeAlvo=()=>fAlvo===4?'quadra':'quina';
+  function textosFecha(){
+    $('f-montar-txt').textContent='Fechar a '+nomeAlvo();
+    $('f-desc').textContent='Marque de 7 a 20 números. O programa monta o menor grupo de jogos de 6 que consegue para fechar a '+nomeAlvo()+' com eles.'+(fAlvo===5?' A quina precisa de bem mais jogos que a quadra.':'');
+    $('f-explica').innerHTML = fAlvo===4
+      ? 'Fechar a quadra quer dizer: <strong>se 4 dos 6 números sorteados estiverem entre os seus</strong>, pelo menos um dos jogos acerta a quadra. Se saírem 5 ou 6 dos seus, a garantia continua sendo de quadra, e pode vir quina ou sena se tiver sorte.'
+      : 'Fechar a quina quer dizer: <strong>se 5 dos 6 números sorteados estiverem entre os seus</strong>, pelo menos um dos jogos acerta a quina. De brinde, se só 4 saírem entre os seus, um jogo faz a quadra. Se saírem os 6, a garantia continua sendo de quina, e pode vir a sena se tiver sorte.';
+  }
+  document.querySelectorAll('#f-modo button').forEach(b=>b.addEventListener('click',()=>{
+    fAlvo=+b.dataset.alvo;
+    document.querySelectorAll('#f-modo button').forEach(x=>x.setAttribute('aria-checked', x===b));
+    textosFecha(); atualizarFecha();
+  }));
   function fErro(msg){ $('f-aviso-txt').textContent=msg; $('f-aviso').hidden=!msg; }
   montarVolante($('volante-fecha'),'',n=>{
     if(fecha.has(n)) fecha.delete(n);
@@ -843,50 +860,52 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height
     $('f-resultado').hidden = true;
   }
 
-  function fecharQuadra(nums, tempoMs){
+  // t = 4 fecha a quadra (todo grupo de 4 dos escolhidos dentro de algum jogo); t = 5 fecha a quina (grupos de 5).
+  function fechar(nums, t, tempoMs){
     const v=nums.length, bits=m=>{ const r=[]; for(let i=0;i<v;i++) if(m>>i&1) r.push(i); return r; };
-    // índice de cada grupo de 4
-    const idx4=new Map(); let q=0;
-    for(let a=0;a<v;a++)for(let b=a+1;b<v;b++)for(let c=b+1;c<v;c++)for(let d=c+1;d<v;d++) idx4.set((1<<a)|(1<<b)|(1<<c)|(1<<d), q++);
-    // todos os jogos possíveis e os 15 grupos de 4 que cada um cobre
-    const cand=[];
-    (function rec(ini,m,k){ if(k===6){ cand.push(m); return; } for(let i=ini;i<v;i++) rec(i+1,m|(1<<i),k+1); })(0,0,0);
-    const N=cand.length, sub=new Int32Array(N*15), rev=Array.from({length:q},()=>[]);
-    cand.forEach((m,i)=>{ const b=bits(m); let k=0;
-      for(let x=0;x<6;x++) for(let y=x+1;y<6;y++){ // tira 2 dos 6 = sobra um grupo de 4
-        const g=m & ~(1<<b[x]) & ~(1<<b[y]), s=idx4.get(g); sub[i*15+k++]=s; rev[s].push(i); } });
+    const subconj=(lista,k)=>{ const out=[]; (function rec(ini,m,n){ if(n===k){ out.push(m); return; } for(let i=ini;i<lista.length;i++) rec(i+1,m|(1<<lista[i]),n+1); })(0,0,0); return out; };
+    const todos=[...Array(v).keys()];
+    // índice de cada grupo de t
+    const idx=new Map(); subconj(todos,t).forEach((m,i)=>idx.set(m,i)); const q=idx.size;
+    // todos os jogos possíveis e os grupos de t que cada um cobre
+    const cand=subconj(todos,6), N=cand.length, P=comb(6,t);
+    const sub=new Int32Array(N*P), rev=Array.from({length:q},()=>[]);
+    cand.forEach((m,i)=>subconj(bits(m),t).forEach((g,k)=>{ const s=idx.get(g); sub[i*P+k]=s; rev[s].push(i); }));
     // guloso: pega sempre o jogo que cobre mais grupos ainda descobertos; repete com sorteio de empates e fica com o menor
     let melhor=null; const t0=performance.now();
-    for(let rodada=0; rodada<400 && (rodada<2 || performance.now()-t0<tempoMs); rodada++){
-      const ganho=new Int8Array(N).fill(15), coberto=new Uint8Array(q), escolha=[]; let falta=q;
+    for(let rodada=0; rodada<400 && (rodada<1 || performance.now()-t0<tempoMs); rodada++){
+      const ganho=new Int8Array(N).fill(P), coberto=new Uint8Array(q), escolha=[]; let falta=q;
+      // filas por ganho (atualização preguiçosa: o ganho só cai, então quem está na fila errada desce ao ser visto)
+      const fila=Array.from({length:P+1},()=>[]); for(let i=0;i<N;i++) fila[P].push(i);
+      let topo=P;
       while(falta>0){
-        let bg=-1, bi=-1, emp=0;
-        for(let i=0;i<N;i++){ const g=ganho[i];
-          if(g>bg){ bg=g; bi=i; emp=1; } else if(g===bg && rodada>0 && aleatorio(++emp)===0) bi=i; }
-        escolha.push(cand[bi]);
-        for(let k=0;k<15;k++){ const s=sub[bi*15+k]; if(!coberto[s]){ coberto[s]=1; falta--; const r=rev[s]; for(let j=0;j<r.length;j++) ganho[r[j]]--; } }
+        while(!fila[topo].length) topo--;
+        const f=fila[topo], pos=aleatorio(f.length), bi=f[pos];
+        f[pos]=f[f.length-1]; f.pop();
+        if(ganho[bi]!==topo){ if(ganho[bi]>0) fila[ganho[bi]].push(bi); continue; }
+        escolha.push(bi);
+        for(let k=0;k<P;k++){ const s=sub[bi*P+k]; if(!coberto[s]){ coberto[s]=1; falta--; const r=rev[s]; for(let j=0;j<r.length;j++) ganho[r[j]]--; } }
         if(melhor && escolha.length>=melhor.length) break;
       }
       if(falta===0 && (!melhor || escolha.length<melhor.length)) melhor=escolha;
     }
-    // confere a garantia: todo grupo de 4 coberto
-    const cob=new Uint8Array(q); melhor.forEach(m=>{ const i=cand.indexOf(m); for(let k=0;k<15;k++) cob[sub[i*15+k]]=1; });
-    const ok=cob.every(x=>x===1);
-    return { ok, jogos: melhor.map(m=>bits(m).map(i=>nums[i])) };
+    // confere a garantia: todo grupo de t coberto
+    const cob=new Uint8Array(q); melhor.forEach(i=>{ for(let k=0;k<P;k++) cob[sub[i*P+k]]=1; });
+    return { ok: cob.every(x=>x===1), jogos: melhor.map(i=>bits(cand[i]).map(j=>nums[j])) };
   }
 
   function montarFechamento(){
     const nums=[...fecha].sort((a,b)=>a-b);
     if(nums.length<FMIN){ fErro('Marque pelo menos '+FMIN+' números.'); return; }
     const btn=$('f-montar'); btn.disabled=true; $('f-refazer').disabled=true;
-    btn.querySelector('svg').nextSibling.textContent='Montando…';
+    $('f-montar-txt').textContent='Montando…';
     setTimeout(()=>{
-      const r=fecharQuadra(nums, nums.length>=17 ? 2500 : 1200);
-      btn.querySelector('svg').nextSibling.textContent='Fechar a quadra'; btn.disabled=false; $('f-refazer').disabled=false;
+      const r=fechar(nums, fAlvo, nums.length>=17 ? 3000 : 1200);
+      textosFecha(); btn.disabled=false; $('f-refazer').disabled=false;
       if(!r.ok){ fErro('Algo deu errado na conferência do fechamento. Tente de novo.'); return; }
       fJogos=r.jogos.sort((a,b)=>a.join(',').localeCompare(b.join(','),undefined,{numeric:true}));
-      $('f-titulo').textContent='Fechamento de '+nums.length+' números';
-      $('f-garantia').innerHTML='Conferido: se 4 dos 6 números sorteados estiverem entre estes '+nums.length+', pelo menos um dos <strong>'+fJogos.length+' jogos</strong> faz a quadra.';
+      $('f-titulo').textContent='Fechamento da '+nomeAlvo()+' com '+nums.length+' números';
+      $('f-garantia').innerHTML='Conferido: se '+fAlvo+' dos 6 números sorteados estiverem entre estes '+nums.length+', pelo menos um dos <strong>'+fJogos.length+' jogos</strong> faz a '+nomeAlvo()+'.'+(fAlvo===5?' Se só 4 estiverem, um jogo faz a quadra.':'');
       $('f-custo').textContent=fJogos.length+(fJogos.length===1?' jogo':' jogos')+', total de '+reais(fJogos.length*PRECO_SIMPLES)+'.';
       $('f-jogos').innerHTML=fJogos.map((g,i)=>'<span>'+(i+1)+'. '+g.map(dois).join(' ')+'</span>').join('');
       $('f-resultado').hidden=false;
@@ -1149,6 +1168,7 @@ textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height
   });
 
   atualizarBadge();
+  textosFecha();
   atualizarFecha();
   atualizarFinais();
   atualizarJogo();
